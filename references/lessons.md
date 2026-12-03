@@ -1,0 +1,29 @@
+# Lessons (hard rules from real runs)
+
+Add a dated line after each run where the user corrects something. These rules override the other reference files.
+
+## Standing rules (from the user's brief, 2026-12-03)
+- Ask everything in ONE question round at the start, then don't stop until the report is finished. Every question is multi-select (the user wants to tick several options; a combination means "do both").
+- Reuse what is already installed (skills, Node, Java/jadx in `~/tools`, icon cache). Only ask to install what is really missing, and list it in the kickoff round.
+- Always ask which design-reference accounts the user has (Mobbin, Page Flows, Refero, Screensdesign…). Use them in the built-in browser *plus* all the free sources (Google, Dribbble, Behance, App Store screenshots, Screensdesign, Adapty, Figma Community…).
+- Analyse the apps one by one, deeply, and note every point (features, reviews, pain points, strengths, frustrations, opportunities).
+- The report is short and on point. Each app gets a short report; the plan is concrete.
+- Always include the template and studio approach (or the core engine) and a short code overview per app, to help with coding later.
+- UI must come from real references (shipped apps first) so it doesn't look robotic. Load `ui-ux-pro-max`, `ui-styling` and `design` before choosing a style.
+- Icons: Lucide, Hugeicons, Solar, Phosphor or Material Symbols (one family per UI). 3D icons come from IconScout and Microsoft Fluent Emoji 3D.
+- With APKs uploaded, ask about keeping their flow and UI. If yes: the flow is the top priority, the whole flow is covered, ~80% structural match, a better UX, our own visual identity.
+- Stack: Kotlin + Jetpack Compose.
+
+## Run log
+<!-- 2026-xx-xx · <app> · lesson -->
+- 2026-12-03 · music apps (Groovepad, Beat Maker Pro, BandLab) · Play reviews need real wheel scrolls and ref-based star filters. The recipe is now in `research-sources.md`.
+- 2026-12-03 · Subagents can drive the same built-in browser tab. Do your own browser work in your own tab (`tabs_create`), and brief agents to use WebSearch/WebFetch only. Now in SKILL.md step 2.
+- 2026-12-03 · Unity apps hide their screens in `global-metadata.dat`. FIXED: the scanner extracts them (`unity-screens.txt`; high confidence = has a Presenter or NavArgs class).
+- 2026-12-03 · The scanner listed ad-SDK activities as app screens and counted only the exact package as app code. FIXED: SDK/ad filter, plus app code families from the first 2 package segments. Tested on Groovepad: 17 real screens, 1,005 app classes (was 2). BandLab: 1,618 app classes (was 36).
+- 2026-12-03 · winget Temurin can hang on a hidden UAC prompt. Use the portable Adoptium JRE zip (sha256-verified) in `~/tools`. jadx takes 20+ minutes on large apps: start it right after the kickoff with `--no-res` in the background, and never block the report on it.
+- 2026-12-03 · If Python isn't installed, `ui-ux-pro-max`'s `search.py` can't run. Read its `data/*.csv` directly (SKILL.md step 6).
+- 2026-12-03 · The Iconify search API rate-limits (429) after about 60 calls. FIXED: `fetch_icons.js` uses the collection list + bulk JSON (2 calls per family), local name matching, a cache in `assets/icon-cache/`, and 429 backoff.
+- 2026-12-03 · The report builder was hand-written per run (~600 lines). FIXED: `scripts/report_kit.js` + `assets/report-kit/` (CSS, components, themes, tables, references gallery, page shell); start from `example_build.js`.
+- 2026-12-03 · Mobbin, Page Flows and Refero need a login. The kickoff now asks about accounts, and the free sources are always used.
+- 2026-12-03 · Tested reference access. Dribbble and Behance search work without login in the built-in browser but block WebFetch. Pinterest shows a login wall. Google Images in the browser shows a CAPTCHA (never solve it): use Bing Images, which returns source pages incl. Behance, Dribbble and Pinterest. Google text search works via the WebSearch tool. The routing table is in research-sources.md.
+- 2026-12-03 · User: never leave Pinterest out. Preflight checks the Pinterest login in the pane; if logged out, the kickoff asks the user to sign in (with a Skip option). Re-check after they sign in. The user types their own credentials; never take or type passwords.
