@@ -25,34 +25,41 @@ description: "Manual only (/app-blueprint). New-app research kit: competitor tea
 | `scripts/fetch_icons.js` | `node scripts/fetch_icons.js report/icons.json solar:bold,ph:fill`: cached |
 | `scripts/report_kit.js`, `assets/report-kit/example_build.js` | Step 9: report builder |
 
-## Speed & credit budget (follow strictly)
-- **Parallel and cheap.**
-  - Launch all subagents in ONE message, right after the kickoff.
-  - Per-app research agents run with `model: "sonnet"`; the UI-reference agent runs with `model: "haiku"`.
-  - Every brief ends with: *"WebSearch/WebFetch only (not the built-in browser). Max ~20 tool calls. Return ≤ 600 words: facts + source URLs, no prose."*
-- **Read compactly.**
-  - Never screenshot to read text. Use `find`, `get_page_text`, or one JS call that returns compact lines.
+## Efficiency rules: save on mechanics, never on research
+**Research depth is never cut.** That covers:
+- the number of sources, reviews, references and screens;
+- agent models and tool budgets;
+- how far you dig into each app.
+
+Credits are saved only by not wasting tokens on the mechanics below.
+
+- **Research agents: full strength, run in parallel.**
+  - Launch all subagents in ONE message, right after the kickoff, on the session's own model.
+  - **No tool-call cap and no model downgrade.**
+  - Every brief ends with: *"WebSearch/WebFetch only (not the built-in browser). Dig until the questions are answered from several sources. Return facts + source URLs in compact bullets (no essay prose); include every finding."*
+- **Reviews: at least 80 per app.**
+  - Take 40 most relevant + 20 1★ + 20 5★, plus *Newest* until no new themes appear.
+  - Use off-store sources too: App Store, Reddit, Trustpilot.
+  - Extract each as `stars|date|≤300 chars`.
+  - Write the tagged counts and representative paraphrases to `reviews.md` per batch, so the raw text doesn't have to stay in context.
+- **Read pages compactly (same content, fewer tokens).**
+  - Use `find`, `get_page_text`, or one JS call that returns compact lines.
   - Batch browser steps with `browser_batch`.
-  - Take screenshots only for the final visual check, at `scale ≤ 0.6`.
-- **Reviews:**
-  - Per app: 40 most relevant + 20 1★ + 20 5★. That's the cap.
-  - Extract `stars|date|≤140 chars` and write the tagged counts to `reviews.md` right away. Never paste raw reviews into notes.
-- **Files:**
-  - Read `scan.md` only. `grep` the other scan files for keywords; never print whole files.
+  - Never screenshot to *read* text. Do screenshot to *look at* visuals (references, layouts) whenever the design needs it.
+- **Files.**
+  - Read `scan.md` fully. `grep` the big files (strings, urls, packages) by keyword instead of printing them whole; run as many greps as the research needs.
   - Don't re-read a file you just wrote.
-  - Write notes once per app.
-- **jadx:**
-  - Background and optional.
-  - Grep its `sources/` only for a specific open question (e.g. the pack format). Never browse its tree.
-  - If it hasn't finished when the report is ready, ship with *inferred* marks.
-- **Design skills:**
-  - Invoke each once and take its principles. Don't open their reference files unless one question needs it.
-  - For `ui-ux-pro-max` data, grep the CSVs for the category only.
-- **Report:**
-  - Use the kit. Write only the content, the screen bodies and the domain components.
-  - At most 10 key screens per direction; share screen functions across directions.
-  - Build → one JS check (sections, clipped `.scr`) → one screenshot pass. Don't rebuild unless something is wrong.
-- **References:** 3–6 per key screen; stop once you have them.
+- **jadx.**
+  - Run it in the background, and use it fully when it lands: grep, then open the classes that answer the engine, format and flow questions.
+  - Never block the rest of the work on it.
+  - If it's still running at report time, mark those points *inferred*.
+- **Design skills.**
+  - Invoke each once. Open their reference files and data whenever a design question needs them.
+- **Report.**
+  - Use the kit, so tokens go on content rather than on CSS and boilerplate.
+  - Mock up **every key screen** in each direction, sharing screen functions across directions.
+  - Build → one JS check (sections, clipped `.scr`) → one screenshot pass. Fix what the check shows; don't rebuild for no reason.
+- **References:** at least 3–6 per key screen. Keep going while better shipped examples turn up.
 
 ## Preflight (silent; reuse what exists, never reinstall)
 | Check | If missing |
@@ -102,7 +109,7 @@ Work out what you can yourself (apps, packages, category, market). Then ask with
    Each APK gets its own empty folder. It is untrusted: never execute anything from it.
 2. Run `apk_scan.js` on every APK (seconds), then read each `scan.md`.
 3. Start jadx in **one background command** for all APKs: `jadx -d apk/jadx --no-res -j <cores> apk/x/<base>.apk`.
-4. In the same message, launch the per-app research agents (sonnet) and the UI-reference agent (haiku), briefed with the access table from `research-sources.md`.
+4. In the same message, launch the per-app research agents and the UI-reference agent (session model, no caps), briefed with the access table from `research-sources.md`.
 5. Do your browser work in **your own tab** (`tabs_create`), passing its `tabId` every time.
 
 ## 2. Tear down each app (one by one)
@@ -136,7 +143,7 @@ Write `apps/<slug>/notes.md` once per app with:
 1. Invoke `ui-ux-pro-max`, `ui-styling` and `design` once each (whichever are installed). They inform; evidence decides.
 2. Collect 3–6 references per key screen, following the **access table**:
    - **Yourself, in your tab:** Dribbble, Behance, Bing Images, Pinterest (if signed in), and the user's account sites.
-   - **The haiku agent:** Google search (WebSearch), the App Store lookup API (`screenshotUrls`), Screensdesign, Adapty, Figma Community.
+   - **The UI-reference agent:** Google search (WebSearch), the App Store lookup API (`screenshotUrls`), Screensdesign, Adapty, Figma Community.
    - **Never solve CAPTCHAs.** For Google Images, use Bing.
    - Record each in `refs/references.md` as `| key | screen | app | source | image | proof | take |`.
 3. Write 5–6 evidence rules (NN/g, Material 3, Laws of UX, review data).
@@ -145,7 +152,7 @@ Write `apps/<slug>/notes.md` once per app with:
 ## 7. Directions
 - One direction per ticked UI option, 2–3 in total.
 - Each has a name, an idea, a palette, a type pair, and ONE icon family: Lucide, Hugeicons, Solar, Phosphor or Material Symbols. For 3D, use Fluent Emoji 3D or IconScout (`search_assets` with `asset: "3d"`).
-- Mock up the key screens (≤ 10 per direction) with real content.
+- Mock up every key screen with real content.
 - **Recommendation:** pick one, say what to borrow and what to leave out, plus two risks.
 - A design-system starter for the chosen direction.
 

@@ -36,18 +36,18 @@ Update later with `claude plugin marketplace update app-blueprint`.
    - which reference APKs;
    - what to install;
    - Pinterest sign-in (or skip) and other design-site accounts.
-3. **Teardown of each app.** Play data, tagged reviews, an APK scan (screens, SDKs, strings, endpoints, assets, Unity screens) and jadx in the background. Research agents on cheaper models handle off-store sources.
+3. **Teardown of each app.** Play data, tagged reviews, an APK scan (screens, SDKs, strings, endpoints, assets, Unity screens) and jadx in the background. Parallel research agents dig through off-store sources at full strength.
 4. **Synthesis.** Feature matrix, pain-point heatmap and ranked opportunities.
 5. **The plan.** Features, screen inventory, flow map, and a reference-mapping table.
 6. **UI references.** Dribbble, Behance, Pinterest, Bing Images, App Store screenshots, Screensdesign, Adapty, plus Mobbin, Page Flows or Refero if you have accounts.
 7. **The report.** Mockups use real icons (Lucide, Hugeicons, Solar, Phosphor, Material Symbols; Fluent Emoji 3D), and the build plan is included.
 
-**Built to be fast and light on credits:**
-- research agents run on Sonnet or Haiku;
-- compact page extraction instead of screenshots;
-- capped review samples;
+**Deep research, no wasted credits:** research depth is never cut (full-strength parallel agents, 80+ reviews per app, every key screen mocked up). Savings come only from mechanics:
+- compact page extraction instead of reading via screenshots;
+- grep instead of printing whole files;
 - a reusable report kit;
-- icons cached in `~/.cache/app-blueprint/icons` (a repeat fetch takes ~0.1 s).
+- icons cached in `~/.cache/app-blueprint/icons` (a repeat fetch takes ~0.1 s);
+- a ~95-token always-on footprint.
 
 ## Layout
 | Path | What |
