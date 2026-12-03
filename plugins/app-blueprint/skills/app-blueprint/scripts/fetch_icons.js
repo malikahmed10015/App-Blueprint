@@ -62,7 +62,7 @@ function match(set, names, bases, fam, style) {
 
 // Local cache inside the skill: collection name lists + icon bodies → repeat runs need few or no requests.
 const path = require('path');
-const CACHE = path.join(__dirname, '..', 'assets', 'icon-cache');
+const CACHE = process.env.APP_BLUEPRINT_CACHE || path.join(require('os').homedir(), '.cache', 'app-blueprint', 'icons'); // outside the skill/plugin folder (plugin updates replace it)
 fs.mkdirSync(CACHE, { recursive: true });
 const readCache = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, f), 'utf8')); } catch { return d; } };
 const writeCache = (f, v) => fs.writeFileSync(path.join(CACHE, f), JSON.stringify(v));
@@ -132,10 +132,13 @@ async function getJson(pathAndQuery) { // retries 429 with short capped backoff 
       }
     } catch (e) { res.missing.push(`${fam}: ${e.message}`); }
   }
-  for (const [k, p] of Object.entries(FLUENT3D)) {
+  const fluentCache = readCache('fluent3d.json', {}); // verified URLs, checked once in parallel
+  await Promise.all(Object.entries(FLUENT3D).map(async ([k, p]) => {
     const url = `https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/${p}`;
-    try { if ((await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(10000) })).ok) res.fluent3d[k] = url; else res.missing.push('fluent3d:' + k); } catch { res.missing.push('fluent3d:' + k); }
-  }
+    if (fluentCache[k] === url) { res.fluent3d[k] = url; return; }
+    try { if ((await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(10000) })).ok) { res.fluent3d[k] = url; fluentCache[k] = url; } else res.missing.push('fluent3d:' + k); } catch { res.missing.push('fluent3d:' + k); }
+  }));
+  writeCache('fluent3d.json', fluentCache);
   fs.writeFileSync(out, JSON.stringify(res));
   for (const f of Object.keys(res.families)) console.log(`${f}: ${Object.keys(res.families[f]).length}/${Object.keys(KEYS).length}`);
   console.log(`fluent3d: ${Object.keys(res.fluent3d).length}/${Object.keys(FLUENT3D).length}`, res.missing.length ? '· missing: ' + res.missing.join(', ') : '');

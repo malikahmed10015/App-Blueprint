@@ -1,7 +1,9 @@
 // Example: the smallest complete report built with the kit. Copy to <App>-blueprint/report/build.js and replace the content.
 // Run:  node fetch_icons.js report/icons.json solar:bold,ph:fill   then   node report/build.js
 const fs = require('fs'), path = require('path');
-const kit = require(process.env.APP_BLUEPRINT_KIT || path.join(require('os').homedir(), '.claude/skills/app-blueprint/scripts/report_kit.js'));
+// Set KIT to <skill base dir>/scripts/report_kit.js when this file is copied into a run's report/ folder.
+const KIT = process.env.APP_BLUEPRINT_KIT || path.join(__dirname, '..', '..', 'scripts', 'report_kit.js');
+const kit = require(KIT);
 const icons = kit.loadIcons(process.argv[2] || path.join(__dirname, 'icons.json'));
 const fams = Object.keys(icons.families);
 const A = kit.icon(icons, fams[0]), B = kit.icon(icons, fams[1] || fams[0]);

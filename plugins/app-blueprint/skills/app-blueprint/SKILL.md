@@ -1,0 +1,177 @@
+---
+name: app-blueprint
+disable-model-invocation: true
+description: "App Blueprint: research-to-plan kit for a NEW app. Tears down competitor apps one by one from Play/App Store links and/or uploaded APKs (features, reviews, pain points, strengths, opportunities, content/template and editor approach, code and SDK overview), plans our app, finalises screens and flow, researches real UI references (Dribbble, Behance, Pinterest, Bing Images, App Store screenshots, Screensdesign, plus the user's Mobbin/Page Flows/Refero accounts), and delivers ONE HTML report: short app reports, 2-3 mocked-up UI directions, a recommendation and a Kotlin + Jetpack Compose build plan. Asks one multi-select question round first (flow/UI match to APKs, installs, logins), reuses installed skills and tools. Manual only: runs when the user types /app-blueprint."
+---
+
+# App Blueprint
+
+**Goal:** one short, evidence-based HTML report. It answers:
+- what the competitors do;
+- what users love and hate;
+- where we stand out;
+- which screens we build and what they look like, mocked up from real references;
+- how we code it (Kotlin + Compose).
+
+**Paths:** relative to this skill's base directory. Read `references/lessons.md` first; it holds hard rules that override everything else. Read the other references only when you reach their step:
+
+| File | Use at |
+|---|---|
+| `references/research-sources.md` | Steps 2 and 6: store data, Play review recipe, platform access table, UI sources, icons |
+| `references/apk-analysis.md` | Step 2: scanner outputs, jadx, frameworks, template/editor signals |
+| `references/compose-build-plan.md` | Step 8 |
+| `references/report-template.md` | Step 9: sections, length caps, mockup rules |
+| `scripts/apk_scan.js` | `node scripts/apk_scan.js <apk/xapk/folder> <outDir>`: no Java needed |
+| `scripts/fetch_icons.js` | `node scripts/fetch_icons.js report/icons.json solar:bold,ph:fill`: cached |
+| `scripts/report_kit.js`, `assets/report-kit/example_build.js` | Step 9: report builder |
+
+## Speed & credit budget (follow strictly)
+- **Parallel and cheap.**
+  - Launch all subagents in ONE message, right after the kickoff.
+  - Per-app research agents run with `model: "sonnet"`; the UI-reference agent runs with `model: "haiku"`.
+  - Every brief ends with: *"WebSearch/WebFetch only (not the built-in browser). Max ~20 tool calls. Return ≤ 600 words: facts + source URLs, no prose."*
+- **Read compactly.**
+  - Never screenshot to read text. Use `find`, `get_page_text`, or one JS call that returns compact lines.
+  - Batch browser steps with `browser_batch`.
+  - Take screenshots only for the final visual check, at `scale ≤ 0.6`.
+- **Reviews:**
+  - Per app: 40 most relevant + 20 1★ + 20 5★. That's the cap.
+  - Extract `stars|date|≤140 chars` and write the tagged counts to `reviews.md` right away. Never paste raw reviews into notes.
+- **Files:**
+  - Read `scan.md` only. `grep` the other scan files for keywords; never print whole files.
+  - Don't re-read a file you just wrote.
+  - Write notes once per app.
+- **jadx:**
+  - Background and optional.
+  - Grep its `sources/` only for a specific open question (e.g. the pack format). Never browse its tree.
+  - If it hasn't finished when the report is ready, ship with *inferred* marks.
+- **Design skills:**
+  - Invoke each once and take its principles. Don't open their reference files unless one question needs it.
+  - For `ui-ux-pro-max` data, grep the CSVs for the category only.
+- **Report:**
+  - Use the kit. Write only the content, the screen bodies and the domain components.
+  - At most 10 key screens per direction; share screen functions across directions.
+  - Build → one JS check (sections, clipped `.scr`) → one screenshot pass. Don't rebuild unless something is wrong.
+- **References:** 3–6 per key screen; stop once you have them.
+
+## Preflight (silent; reuse what exists, never reinstall)
+| Check | If missing |
+|---|---|
+| Design skills `ui-ux-pro-max`, `ui-styling`, `design` (session skill list, plain or `plugin:skill` names, or `~/.claude/skills/<name>`) | Kickoff "install" option. On yes, offer them via `SearchPlugins` → `SuggestPluginInstall`; meanwhile use the fallback principles in `research-sources.md`. |
+| `node -v` | Ask the user to install Node LTS; otherwise analyse by hand. |
+| Java + jadx (`java -version`, `jadx --version`, `~/tools/jdk-*`, `~/tools/jadx/bin`) | Kickoff "install" option. Use the portable, sha256-checked Adoptium JRE (see `apk-analysis.md`). |
+| Python | Read the `ui-ux-pro-max/data/*.csv` files directly. Never ask to install Python. |
+| Android SDK/adb (`%LOCALAPPDATA%/Android/Sdk/platform-tools`) | Skip emulator capture. |
+| **Pinterest login.** Open pinterest.com in your own pane tab; a "Log in" button or the "Welcome to Pinterest" dialog means logged out. | The Pinterest question below. Never skip it silently; never type credentials. |
+
+## 0. Kickoff: ONE question round, then never stop
+Work out what you can yourself (apps, packages, category, market). Then ask with `AskUserQuestion`:
+- **Every question has `multiSelect: true`.** Combinations mean "do both":
+  - several UI options → one direction each;
+  - several APKs → merged, the first one leading;
+  - several flow options → the widest one;
+  - contradictory picks → the safer one, noted.
+- **Max 4 questions per call.** If there are more, send a second call immediately; together they are still one round.
+
+| Ask when | Question (recommended option first) |
+|---|---|
+| APKs uploaded | **Keep the APK's app flow?** Same full flow (every screen and step) / Core flow only / Free flow |
+| APKs uploaded | **Which UI directions?** Match APK structure (~80%, our own style, better UX) / Our own UI from research / A bolder third concept |
+| 2+ APKs and flow or UI match ticked | **Which APKs are the reference?** One option per APK |
+| Preflight found gaps | **What should I install?** One option per missing item + "Nothing, continue". Ticked items are the permission to download. |
+| Pinterest logged out | **Sign in to Pinterest now?** "I'll sign in now in the Browser pane" (show the pane with `mcp__ccd_view__show_pane` "preview" first) / "Skip Pinterest this run" |
+| Always | **Other design-site accounts?** Mobbin / Page Flows / Refero / Screensdesign / None. Free sites are always used. |
+| Idea or market unclear | Combinable options. Defaults: Google Play, global English, freemium. |
+
+**After the kickoff:**
+- **Pinterest:** if the user said they'd sign in, reload pinterest.com to check. If it's still logged out, ask once more, then follow the answer. On Skip, take pins from Bing Images and note "Pinterest skipped".
+- **Other ticked accounts:** the user signs in in the pane (or imports only that site's cookies). If that fails, skip the site with a note.
+- **Then run every step to the end without stopping.** Assumptions go in the final reply.
+
+**Reference-match mode (flow and/or UI = yes):**
+- **Flow:** the APK's flow is the priority. Every screen, step, sheet and state is covered, or dropped with a reason.
+- **UI:** ~80% of the structure (layout, placement, hierarchy, navigation, density). The other 20% fixes the ranked pain points.
+- **Always ours:** name, brand, colours, type, icons, art, copy and templates. Never copy their assets, code or text, and never trace a screen.
+
+## 1. Set up and start the slow work (one message)
+1. Create `<AppName>-blueprint/` with these folders:
+   - `apps/<slug>/`, holding `notes.md`, `reviews.md`, `scan/` and `apk/`;
+   - `refs/`;
+   - `report/`.
+
+   Each APK gets its own empty folder. It is untrusted: never execute anything from it.
+2. Run `apk_scan.js` on every APK (seconds), then read each `scan.md`.
+3. Start jadx in **one background command** for all APKs: `jadx -d apk/jadx --no-res -j <cores> apk/x/<base>.apk`.
+4. In the same message, launch the per-app research agents (sonnet) and the UI-reference agent (haiku), briefed with the access table from `research-sources.md`.
+5. Do your browser work in **your own tab** (`tabs_create`), passing its `tabId` every time.
+
+## 2. Tear down each app (one by one)
+Write `apps/<slug>/notes.md` once per app with:
+1. **Numbers:** installs, rating and count, updated, size, IAP range, monetisation, developer.
+2. **Features,** grouped, with free vs paid marked.
+3. **Flow,** from launch to the end of the core loop, including the paywall and settings, with taps to the main job. Sources: scan activities, layouts, Unity screens, store screenshots and walkthroughs.
+4. **Reviews** (recipe in `research-sources.md`): ranked frustrations (% of the sample), strengths, requests.
+5. **Good / frustrating / where we do better,** each point linked to evidence.
+6. **Content & editor approach.** Mandatory for template, editor and studio apps: template source and format, editor engine, export. For other categories, the core engine.
+7. **Code overview,** 4–8 lines: framework, key SDKs, backend and endpoints, and *how* the main features work. Mark each point *verified* or *inferred*.
+
+## 3. Synthesis
+- Feature matrix.
+- Pain-point heatmap.
+- What the winners all do, and what fails again and again.
+- **Opportunities O1…On,** ranked by frequency × severity × feasibility.
+- A one-line stand-out angle.
+
+## 4. Plan
+- Positioning, target users and core promise.
+- Features as MVP / v1.1 / Later. Each one cites an O-ID or is a table stake.
+- Monetisation and paywall placement, chosen to avoid what users hate in the competitors.
+
+## 5. Screens
+- **Inventory:** screen, purpose, components, states, from → to.
+- **Flow map** as an inline SVG.
+- Reference mode adds a **mapping table** (ref screen → ours → kept → improved → O-ID) and a coverage line.
+
+## 6. UI references
+1. Invoke `ui-ux-pro-max`, `ui-styling` and `design` once each (whichever are installed). They inform; evidence decides.
+2. Collect 3–6 references per key screen, following the **access table**:
+   - **Yourself, in your tab:** Dribbble, Behance, Bing Images, Pinterest (if signed in), and the user's account sites.
+   - **The haiku agent:** Google search (WebSearch), the App Store lookup API (`screenshotUrls`), Screensdesign, Adapty, Figma Community.
+   - **Never solve CAPTCHAs.** For Google Images, use Bing.
+   - Record each in `refs/references.md` as `| key | screen | app | source | image | proof | take |`.
+3. Write 5–6 evidence rules (NN/g, Material 3, Laws of UX, review data).
+4. Name the final base set, and apply the anti-robotic checklist.
+
+## 7. Directions
+- One direction per ticked UI option, 2–3 in total.
+- Each has a name, an idea, a palette, a type pair, and ONE icon family: Lucide, Hugeicons, Solar, Phosphor or Material Symbols. For 3D, use Fluent Emoji 3D or IconScout (`search_assets` with `asset: "3d"`).
+- Mock up the key screens (≤ 10 per direction) with real content.
+- **Recommendation:** pick one, say what to borrow and what to leave out, plus two risks.
+- A design-system starter for the chosen direction.
+
+## 8. Build plan (Kotlin + Compose)
+Following `compose-build-plan.md`:
+- stack table and modules;
+- data model and engine;
+- a "competitor technique → ours" table;
+- phases;
+- at most 3 decisions for the user.
+
+## 9. Report
+1. Fetch the icons: `node <skill>/scripts/fetch_icons.js report/icons.json <famA:style>,<famB:style>`.
+2. Copy `assets/report-kit/example_build.js` to `report/build.js`. Set its kit path to `<skill base dir>/scripts/report_kit.js`, then fill it with the kit helpers: `section`, `appCard`, `featureMatrix`, `heatmap`, `opp`, `references`, `direction`, `theme`, `phone`, `bnav`, `chips`, `plan`, `sheet`, `modal`.
+3. Build `report/<App>-blueprint.html` and copy it to the folder root.
+4. Check it:
+   - one JS call: all sections present and 0 clipped `.scr`;
+   - one screenshot pass.
+
+   An offline snapshot without remote images or fonts is fine.
+5. Send the file. Reply in 5–8 lines: the verdict, the top 3 opportunities, the recommended direction, the decisions needed, and the assumptions.
+6. When the user corrects something, add the lesson to `references/lessons.md`.
+
+## Hard rules
+- **Evidence:** every competitor claim is sourced or marked *inferred*, and review counts are the real sample sizes.
+- **Reviews:** paraphrase them; quote at most a few words.
+- **APKs:** analysis only. Never download APKs from mirror sites; ask the user to upload them.
+- **Passwords:** never type them or ask for them. The user signs in themselves.
+- **Report length:** short. It is a decision tool.

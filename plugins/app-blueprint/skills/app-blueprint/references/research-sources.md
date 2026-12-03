@@ -104,7 +104,7 @@ Use **one main family per UI**, at consistent weight and size (Compose: 24dp, st
 | Fluent UI System | `fluent:` | Microsoft, `-24-regular` / `-24-filled` |
 
 - **SVG for the mockups:** run `node scripts/fetch_icons.js report/icons.json solar:bold,ph:fill` (any two families with a style hint).
-  - It resolves 56 common UI icons per family locally, from the family's name list, with only 2 API calls per family. Everything is cached in `assets/icon-cache/`, so repeat runs are free.
+  - It resolves 56 common UI icons per family locally, from the family's name list, with only 2 API calls per family. Everything is cached in `~/.cache/app-blueprint/icons/` (outside the plugin folder), so repeat runs are free.
   - The report kit inlines them as an SVG sprite, so the report works offline.
   - **Avoid** hammering `api.iconify.design/search`: it rate-limits (429) after about 60 calls.
   - For extra icons, pass `key=name1|name2` as the third argument.

@@ -1,0 +1,13 @@
+{
+  "name": "app-blueprint",
+  "owner": { "name": "malikahmed10015" },
+  "metadata": { "description": "App Blueprint plugin marketplace" },
+  "plugins": [
+    {
+      "name": "app-blueprint",
+      "source": "./plugins/app-blueprint",
+      "description": "Research-to-plan kit for a new app: competitor teardown, app plan, screens, UI references, mocked-up directions and a Kotlin + Compose build plan in one HTML report.",
+      "version": "1.1.0"
+    }
+  ]
+}
