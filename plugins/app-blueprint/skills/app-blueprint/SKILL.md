@@ -1,7 +1,7 @@
 ---
 name: app-blueprint
 disable-model-invocation: true
-description: "App Blueprint: research-to-plan kit for a NEW app. Tears down competitor apps one by one from Play/App Store links and/or uploaded APKs (features, reviews, pain points, strengths, opportunities, content/template and editor approach, code and SDK overview), plans our app, finalises screens and flow, researches real UI references (Dribbble, Behance, Pinterest, Bing Images, App Store screenshots, Screensdesign, plus the user's Mobbin/Page Flows/Refero accounts), and delivers ONE HTML report: short app reports, 2-3 mocked-up UI directions, a recommendation and a Kotlin + Jetpack Compose build plan. Asks one multi-select question round first (flow/UI match to APKs, installs, logins), reuses installed skills and tools. Manual only: runs when the user types /app-blueprint."
+description: "Manual only (/app-blueprint). New-app research kit: competitor teardown from Play links/APKs, app plan, screens, UI references, mocked-up directions and a Kotlin+Compose build plan in one HTML report."
 ---
 
 # App Blueprint
