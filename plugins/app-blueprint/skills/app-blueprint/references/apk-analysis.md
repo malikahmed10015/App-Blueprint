@@ -108,11 +108,11 @@ Read `scan.md` first, then grep `strings.txt` and `urls.txt` for the category's 
 
 The scanner maps these automatically. Report only what matters for the plan.
 
-## 8. Optional: see the real screens
-Look for the Android SDK, even when it's not on PATH: `%LOCALAPPDATA%/Android/Sdk` on Windows (`platform-tools/adb.exe`, `emulator/`, `system-images/`), or `~/Library/Android/sdk` on macOS.
+## 8. Seeing the screens: from the code, no emulator
+Every screen's content is in the APK:
+- **Screen list:** activities in `scan.md`, Unity screens in `unity-screens.txt`, fragments and destinations in `res/navigation`.
+- **Layout:** `res/layout/<screen>.xml` from jadx resources or `layouts.txt` names (e.g. Groovepad `activity_simple_settings`, `screen_preset_popup`, `fx_pointer`).
+- **What's on it:** grep `strings.txt` by the screen's topic. For example, Groovepad settings = `autoClean`, `autoConversion`, `autoLock`, `saveToExternalMemory`, `about_*`.
+- **Data behind it:** DTO JSON keys (see "Reading jadx output fast").
 
-If `adb` and an emulator or device are available and the user agrees:
-- install the user's APK: `adb install -r <apk>`;
-- capture each screen while walking the flow: `adb exec-out screencap -p > apps/<slug>/screens/NN-name.png`.
-
-Without an emulator, use store screenshots, the store video and YouTube walkthroughs.
+Use store screenshots only to confirm the visual layout. An emulator isn't needed.

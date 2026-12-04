@@ -1,6 +1,6 @@
 {
   "name": "app-blueprint",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Research-to-plan kit for a new app: competitor teardown from Play links and APKs (reviews, pain points, features, content/editor approach, code and SDK overview), app plan, screens and flow, real UI references, mocked-up UI directions and a Kotlin + Jetpack Compose build plan, delivered as one HTML report. Manual only: /app-blueprint.",
   "author": { "name": "malikahmed10015" },
   "homepage": "https://github.com/malikahmed10015/App-Blueprint",

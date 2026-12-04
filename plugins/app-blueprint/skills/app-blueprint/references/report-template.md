@@ -24,7 +24,7 @@ One self-contained file: `report/<AppName>-blueprint.html`. It is a decision too
 6. **Our app plan.** Positioning, target users, features as MVP / v1.1 / Later (each with an O-ID), monetisation and paywall placement.
 7. **Screens and flow.** Screen inventory table and flow-map SVG. In reference-match mode, add the mapping table and the coverage line.
 8. **Evidence rules** (5–6), each with its source.
-9. **References.** For each key screen, a row of reference thumbnails with source and "what we take". Then the **final base set**.
+9. **Per-screen base.** For each key screen: the **feature checklist** (what to add; who has it; must-have, differentiator with O-ID, or skip) and a row of **design references** from any niche (image, source, "fits because", "what we take"). Then the **final base set**.
 10. **Directions.** 2–3 directions: the idea, palette swatches, type sample, icon family, then **every key screen mocked up** in phone frames.
 11. **Recommendation.** Why this direction, what to borrow from the others, what to leave out, two risks.
 12. **Design-system starter.** Tokens (light and dark), type scale, spacing, radius, icon library and its Compose usage, core components.

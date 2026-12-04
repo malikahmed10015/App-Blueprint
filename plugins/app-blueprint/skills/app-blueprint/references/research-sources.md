@@ -78,7 +78,7 @@ If a site refuses automated access (403/410), move on to the next source and not
 ### Access: which route works per platform (tested 2026-12-03)
 | Platform | Built-in browser (your own tab) | WebFetch (subagents) | Notes |
 |---|---|---|---|
-| **Dribbble** search `dribbble.com/search/<query>` | ✅ no login: ~34–46 shots per search, `cdn.dribbble.com` images. **Like and view counts are no longer shown to logged-out pages** (Dec 2026), so cite search rank, date or a known count. | ❌ search pages 403 | Extract with `a[href*="/shots/"]` + the card `img`; the shot page gives the full-size image |
+| **Dribbble** search `dribbble.com/search/<query>` | ✅ no login: ~34–46 shots per search, `cdn.dribbble.com` images. Like and view counts are hidden when logged out (Dec 2026); they aren't needed anyway, so record why the design fits. | ❌ search pages 403 | Extract with `a[href*="/shots/"]` + the card `img`; the shot page gives the full-size image |
 | **Behance** search `behance.net/search/projects?search=<query>` | ⚠️ Works without login, but after a 403 (e.g. from a `?sort=` URL) **search silently degrades to a generic trending feed**. Check that the result titles match the query. Results are lazy `a[href*="/gallery/"]` links (no `article`); appreciations and views are in the card text. | ❌ 403 | If degraded, use Bing Images with Behance results, or `site:behance.net` via WebSearch |
 | **Pinterest** search `pinterest.com/search/pins/?q=<query>` | ⚠️ Without login: a login popup with no close button (Escape does nothing). Only ~13 small thumbnails load behind it, with no titles, source links or save counts, and you can't scroll. **Never remove the login wall with scripts.** | ❌ | **Always used.** Preflight checks the login. If logged out, the kickoff asks the user to sign in in the pane (session remembered for later runs) with a **Skip** option. Only on Skip: pins come from Bing Images (pin page + image). When signed in, search `pinterest.com/search/pins/?q=<query>`, scroll 3–5 times, and collect pin image (`i.pinimg.com`, use the `736x` size), pin link, title and source site. |
 | **Google** web search | — | ✅ via the **WebSearch** tool (incl. `site:dribbble.com`, `site:behance.net`) | |
@@ -95,7 +95,7 @@ If a site refuses automated access (403/410), move on to the next source and not
 
 **Evidence (for the rules section):** Nielsen Norman Group (nngroup.com), Laws of UX (lawsofux.com), Material 3 (m3.material.io), Apple HIG, Baymard (forms and checkout), Android core app quality guidelines, and academic or behavioural research where it fits the category.
 
-**How to record a reference:** screen type · app or author · source link · image URL (hotlink the CDN image: `cdn.dribbble.com`, `mir-s3-cdn-cf.behance.net`, `is1-ssl.mzstatic.com`, `play-lh.googleusercontent.com`) · likes or proof · **what we take** (one line) · what we avoid.
+**How to record a reference:** screen type · app or author · source link · image URL (hotlink the CDN image) · **fit**: one line on why it suits our screen · **what we take** · what we avoid. Popularity (likes, views, ratings) is **not** required for design references. Any niche is fine if the design fits.
 
 **Search queries that work:** "<category> app", "<screen> mobile" (for example "invitation editor mobile", "template gallery app", "card maker app ui", "paywall app", "onboarding app"), plus the competitor names on Mobbin.
 

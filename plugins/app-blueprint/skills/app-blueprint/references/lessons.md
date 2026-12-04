@@ -35,3 +35,4 @@ Add a dated line after each run where the user corrects something. These rules o
   - Best new sources: Apple RSS reviews, the Zendesk help-centre API, official app help sites. Now in the agent brief.
   - Play reviews: add Newest + Newest 1★ for trends; read raw lines; 5★ are low-information.
   - jadx: list the package folders, then grep the DTO JSON keys; never grep the whole tree on Windows.
+- 2026-12-04 · User: per screen, research two separate things. (1) **What to add:** the feature checklist from similar apps, competitors and the reference APK code. (2) **How it looks:** design references from **any niche** that fit our app, searched by screen type. No likes, views or ratings needed for design references; record why each one fits. When the UX comes from the APK, go straight to design references. **No emulator:** screens are read from code (layouts, strings, Unity screens, navigation, DTOs).

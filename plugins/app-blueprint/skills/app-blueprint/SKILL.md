@@ -68,7 +68,6 @@ Credits are saved only by not wasting tokens on the mechanics below.
 | `node -v` | Ask the user to install Node LTS; otherwise analyse by hand. |
 | Java + jadx (`java -version`, `jadx --version`, `~/tools/jdk-*`, `~/tools/jadx/bin`) | Kickoff "install" option. Use the portable, sha256-checked Adoptium JRE (see `apk-analysis.md`). |
 | Python | Read the `ui-ux-pro-max/data/*.csv` files directly. Never ask to install Python. |
-| Android SDK/adb (`%LOCALAPPDATA%/Android/Sdk/platform-tools`) | Skip emulator capture. |
 | **Pinterest login.** Open pinterest.com in your own pane tab; a "Log in" button or the "Welcome to Pinterest" dialog means logged out. | The Pinterest question below. Never skip it silently; never type credentials. |
 
 ## 0. Kickoff: ONE question round, then never stop
@@ -136,19 +135,44 @@ Write `apps/<slug>/notes.md` once per app with:
 - Monetisation and paywall placement, chosen to avoid what users hate in the competitors.
 
 ## 5. Screens
+- **Screen anatomy from code (no emulator).** For every screen of the reference APKs, list what is on it, using:
+  - its activity, fragment or Unity screen name;
+  - its layout XML (`res/layout`, `res/navigation`, `res/menu`);
+  - its string keys, grepped by the screen's topic (e.g. settings → `autoClean`, `autoConversion`, `autoLock`, `about_*`);
+  - its DTO/model keys.
+
+  Store screenshots are only for confirming the layout.
 - **Inventory:** screen, purpose, components, states, from → to.
 - **Flow map** as an inline SVG.
 - Reference mode adds a **mapping table** (ref screen → ours → kept → improved → O-ID) and a coverage line.
 
-## 6. UI references
-1. Invoke `ui-ux-pro-max`, `ui-styling` and `design` once each (whichever are installed). They inform; evidence decides.
-2. Collect 3–6 references per key screen, following the **access table**:
-   - **Yourself, in your tab:** Dribbble, Behance, Bing Images, Pinterest (if signed in), and the user's account sites.
-   - **The UI-reference agent:** Google search (WebSearch), the App Store lookup API (`screenshotUrls`), Screensdesign, Adapty, Figma Community.
-   - **Never solve CAPTCHAs.** For Google Images, use Bing.
-   - Record each in `refs/references.md` as `| key | screen | app | source | image | proof | take |`.
-3. Write 5–6 evidence rules (NN/g, Material 3, Laws of UX, review data).
-4. Name the final base set, and apply the anti-robotic checklist.
+## 6. Per screen: two separate tracks, "what to add" and "how it looks"
+Invoke `ui-ux-pro-max`, `ui-styling` and `design` once each (whichever are installed). They inform; evidence decides.
+
+**Track 1: what to add (features and content), from similar apps.** For every key screen, build a **feature checklist**:
+- **Sources:**
+  - the screen anatomy of the reference APKs (step 5);
+  - the competitors' and same-category apps' versions of that screen, from their code, help centres, store screenshots and walkthroughs;
+  - user requests in reviews.
+- **For each item:** name it, say who has it, and mark it **must-have** (everyone has it, or users ask for it), **differentiator** (fixes a pain point; give the O-ID) or **skip** (with a reason).
+- **Example, Settings:** latency test (BandLab), storage auto-clean + MP3 auto-conversion + keep screen awake (Groovepad), haptics and sound toggles (BMP), privacy/consent, restore purchases, backup and kid mode (ours).
+
+**Track 2: how it looks (design), from any app in any niche.**
+- **What to search:** the screen type, not the category. For example "settings screen mobile", "paywall design", "onboarding app", "music player UI", "step sequencer UI", "library list UI".
+- **What to pick:** any design that fits our app's direction and the screen's feature checklist, whatever its niche. A fitness app's settings or a finance app's paywall is fine if it works for us.
+- **When the flow and UX come from the APK** (reference mode), the structure is already fixed, so go straight to design references for each screen's look.
+- **No popularity proof needed.** Don't collect likes, views or ratings for design references. Record **why it fits**.
+- **Where to search:** follow the **access table**.
+  - Yourself, in your tab: Dribbble, Behance, Bing Images, Pinterest (if signed in), and the user's account sites (Mobbin, Screensdesign Pro…).
+  - The UI-reference agent: Google search (WebSearch), the App Store lookup API (`screenshotUrls`), Screensdesign, Adapty, Figma Community.
+  - Never solve CAPTCHAs; for Google Images, use Bing.
+- **How many:** 4–8 design references per key screen.
+- **Record each** in `refs/references.md` as `| key | screen | app | source | image | fit | take |`, where **fit** is one line on why it suits our screen.
+
+**Then:**
+1. Write 5–6 evidence rules (NN/g, Material 3, Laws of UX, review data).
+2. Per screen, name its final base: the checklist from track 1 + the design references from track 2.
+3. Apply the anti-robotic checklist.
 
 ## 7. Directions
 - One direction per ticked UI option, 2–3 in total.
