@@ -36,7 +36,7 @@ Credits are saved only by not wasting tokens on the mechanics below.
 - **Research agents: full strength, run in parallel.**
   - Launch all subagents in ONE message, right after the kickoff, on the session's own model.
   - **No tool-call cap and no model downgrade.**
-  - Every brief ends with: *"WebSearch/WebFetch only (not the built-in browser). Dig until the questions are answered from several sources. Return facts + source URLs in compact bullets (no essay prose); include every finding."*
+  - Every brief ends with: *"WebSearch/WebFetch only (not the built-in browser). Use these sources first: the Apple RSS review feeds (500 per country), the help-centre Zendesk API (`/api/v2/help_center/en-us/articles.json`), the app's official help/features site, the Apple lookup API, Screensdesign/Adapty, unitQ, AppGoblin. Dig until the questions are answered from several sources. Return facts + source URLs in compact bullets (no essay prose); include every finding; say how many reviews you read and where."*
 - **Reviews: at least 80 per app.**
   - Take 40 most relevant + 20 1★ + 20 5★, plus *Newest* until no new themes appear.
   - Use off-store sources too: App Store, Reddit, Trustpilot.
@@ -76,8 +76,9 @@ Work out what you can yourself (apps, packages, category, market). Then ask with
 - **Every question has `multiSelect: true`.** Combinations mean "do both":
   - several UI options → one direction each;
   - several APKs → merged, the first one leading;
-  - several flow options → the widest one;
+  - **several flow options → separate app versions**, one per ticked flow (e.g. "Version A · full flow" + "Version B · core flow"), not just the widest;
   - contradictory picks → the safer one, noted.
+- **Always read the user's free-text answer.** It can pair options; e.g. "full flow with our own UI, core flow with the 80% match" means Version A = full flow + own UI and Version B = core flow + APK match. Pair each flow with its UI that way. If they don't say, pair them in order and state the pairing in the first progress line.
 - **Max 4 questions per call.** If there are more, send a second call immediately; together they are still one round.
 
 | Ask when | Question (recommended option first) |
@@ -87,12 +88,12 @@ Work out what you can yourself (apps, packages, category, market). Then ask with
 | 2+ APKs and flow or UI match ticked | **Which APKs are the reference?** One option per APK |
 | Preflight found gaps | **What should I install?** One option per missing item + "Nothing, continue". Ticked items are the permission to download. |
 | Pinterest logged out | **Sign in to Pinterest now?** "I'll sign in now in the Browser pane" (show the pane with `mcp__ccd_view__show_pane` "preview" first) / "Skip Pinterest this run" |
-| Always | **Other design-site accounts?** Mobbin / Page Flows / Refero / Screensdesign / None. Free sites are always used. |
+| Always | **Other design-site accounts?** Mobbin / Page Flows / Refero / Screensdesign Pro / None. Free sites are always used. "None" ticked together with a site means: use that site plus the free sources. |
 | Idea or market unclear | Combinable options. Defaults: Google Play, global English, freemium. |
 
 **After the kickoff:**
 - **Pinterest:** if the user said they'd sign in, reload pinterest.com to check. If it's still logged out, ask once more, then follow the answer. On Skip, take pins from Bing Images and note "Pinterest skipped".
-- **Other ticked accounts:** the user signs in in the pane (or imports only that site's cookies). If that fails, skip the site with a note.
+- **Other ticked accounts:** check each site **one per call**, never batched; heavy sites like Refero can hang a batch for 5 minutes. Use the concrete signals in `research-sources.md`, e.g. Mobbin shows an avatar and "Get Pro" on a free account. If a site isn't signed in, the user signs in in the pane or imports only that site's cookies. A site that is slow or still logged out gets one retry at the references step, then a skip note.
 - **Then run every step to the end without stopping.** Assumptions go in the final reply.
 
 **Reference-match mode (flow and/or UI = yes):**

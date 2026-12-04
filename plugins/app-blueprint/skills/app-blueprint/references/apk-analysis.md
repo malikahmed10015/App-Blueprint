@@ -48,6 +48,12 @@ Read `scan.md` first, then grep `strings.txt` and `urls.txt` for the category's 
   5. `sources/<app package>/`: grep for `template|editor|sticker|layer|canvas|export|watermark|premium|rsvp|font|remoteconfig|firebase|retrofit|baseUrl|https://`. Obfuscated names (`a.b.c`) are normal. Rely on strings, resource IDs, library classes (usually not obfuscated) and URLs.
 - **Compose apps** have few layouts. Route strings (`"editor/{id}"`), `@Composable` names that survived obfuscation, and string resources show the screens.
 
+**Reading jadx output fast (Windows especially):**
+- Never grep the whole `sources/` tree. On Windows it can take minutes.
+- First `ls` the app family's package (from `scan.md`) to find folders like `storage/dto`, `model`, `soundengine`, `editor`, `api`.
+- Then pull only the JSON keys from those model classes: `grep -ohE '"[a-zA-Z_]{2,40}"' <dto>/*.java | sort -u`. That gives the real data format (e.g. Groovepad lesson = `{id,name,orderBy,version,pads[{tap}]}`) even when field names are obfuscated.
+- Run long greps in the background.
+
 ## 4. Framework detection
 
 | Marker | Framework | How to go deeper |

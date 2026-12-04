@@ -31,6 +31,16 @@ Work in your own tab (`tabs_create`), because subagents may otherwise move the s
    - then repeat the scrolls and the extraction.
    - Clicking coordinates on that menu is unreliable; use refs.
 5. Save the counts and themes to `apps/<slug>/reviews.md` straight away, so the raw text doesn't stay in context.
+6. **"Most relevant" barely changes between runs**, so its list repeats. For fresh signal, also take **Newest** (sort menu → menuitemradio "Newest") and **Newest 1★**. Recent trends often differ from the most-relevant view; Groovepad's newest 1★ were 70% ads.
+7. Some dialogs load only 20 at first. Put a 1–2 s wait between scrolls.
+8. **Read the raw lines yourself.** A keyword tagger in the page is too noisy to count themes from (e.g. "mic" matched "singing"). Use it only as a cross-check.
+9. **5★ reviews are low-information** ("cool", "so fun"). Weight themes by the detailed negative reviews, and note when reviewers look young.
+
+**Off-store review feeds (subagents, no scraping):**
+- **Apple RSS customer reviews:** `https://itunes.apple.com/{cc}/rss/customerreviews/page={1-10}/id={appId}/sortby={mostrecent|mosthelpful}/json`. That's 50 reviews per page, up to 500 per country. Try us, gb, au and ca.
+- **Zendesk help centres** (many apps run support on Zendesk; the HTML often returns 403): `https://<helpcenter-host>/api/v2/help_center/en-us/articles.json` lists every article, and `/articles/<id>.json` gives the full text. It holds official flows, limits, pricing and formats; e.g. Easybrain uses groovepadgp/groovepadios.easybrain.com and BandLab uses help.bandlab.com.
+- **The app's official feature and help site** (e.g. beatmakerpro.app/help): exact rules such as timing windows, star thresholds and what's free.
+- **Aggregators:** unitQ scorecards (quality score and top issues), AppGoblin (installs, MAU, revenue split), androidrank (rating history), RuStore (Android reviews), JustUseApp. Verify anything from AI-written sites (unstore, "*.pages.dev") against official pages before using it.
 
 **App Store data without scraping:** `https://itunes.apple.com/lookup?id=<id>&country=us` returns JSON with the rating, rating count, version, price, IAP hints and `screenshotUrls`. Those are direct, hotlinkable reference images of shipped screens.
 
@@ -68,8 +78,8 @@ If a site refuses automated access (403/410), move on to the next source and not
 ### Access: which route works per platform (tested 2026-12-03)
 | Platform | Built-in browser (your own tab) | WebFetch (subagents) | Notes |
 |---|---|---|---|
-| **Dribbble** search `dribbble.com/search/<query>` | ✅ no login: ~46 shots per search, `cdn.dribbble.com` images | ❌ search pages 403; shot pages sometimes OK | Read likes and views on the shot page |
-| **Behance** search `behance.net/search/projects?search=<query>` | ✅ no login: ~48 projects with appreciations and views, `mir-s3-cdn-cf.behance.net` images | ❌ 403 | Appreciations count as proof |
+| **Dribbble** search `dribbble.com/search/<query>` | ✅ no login: ~34–46 shots per search, `cdn.dribbble.com` images. **Like and view counts are no longer shown to logged-out pages** (Dec 2026), so cite search rank, date or a known count. | ❌ search pages 403 | Extract with `a[href*="/shots/"]` + the card `img`; the shot page gives the full-size image |
+| **Behance** search `behance.net/search/projects?search=<query>` | ⚠️ Works without login, but after a 403 (e.g. from a `?sort=` URL) **search silently degrades to a generic trending feed**. Check that the result titles match the query. Results are lazy `a[href*="/gallery/"]` links (no `article`); appreciations and views are in the card text. | ❌ 403 | If degraded, use Bing Images with Behance results, or `site:behance.net` via WebSearch |
 | **Pinterest** search `pinterest.com/search/pins/?q=<query>` | ⚠️ Without login: a login popup with no close button (Escape does nothing). Only ~13 small thumbnails load behind it, with no titles, source links or save counts, and you can't scroll. **Never remove the login wall with scripts.** | ❌ | **Always used.** Preflight checks the login. If logged out, the kickoff asks the user to sign in in the pane (session remembered for later runs) with a **Skip** option. Only on Skip: pins come from Bing Images (pin page + image). When signed in, search `pinterest.com/search/pins/?q=<query>`, scroll 3–5 times, and collect pin image (`i.pinimg.com`, use the `736x` size), pin link, title and source site. |
 | **Google** web search | — | ✅ via the **WebSearch** tool (incl. `site:dribbble.com`, `site:behance.net`) | |
 | **Google Images** in the browser | ❌ "unusual traffic" CAPTCHA. **Never solve CAPTCHAs**; switch source. | — | Use Bing Images instead |
@@ -77,6 +87,9 @@ If a site refuses automated access (403/410), move on to the next source and not
 | **App Store** lookup API | — | ✅ `itunes.apple.com/lookup?id=` → `screenshotUrls` | Shipped screens with ratings |
 | **Screensdesign**, **Adapty paywall library** | ✅ | ✅ | |
 | **Mobbin / Page Flows / Refero** | ✅ only when the user is signed in | ❌ | Ask at kickoff |
+| **Mobbin (free account)** | ✅ signed in = avatar + "Get Pro" in the header. Niche categories may have **no apps** (no beat makers in Dec 2026). Images are licensed and served with signed URLs, so **link only, never hotlink**. | ❌ | Use for pattern screens of adjacent apps |
+| **Screensdesign** | ✅ `avs-pp-640` images are clear; **`avs-pr-640` are blurred Pro previews**, so exclude them unless the user has Pro signed in | ✅ | 404 for apps it doesn't cover |
+| **Refero / Page Flows** | ⚠️ heavy pages; can hang a browser batch for 5 minutes. Check one site per call. | ❌ | Skip with a note if slow |
 
 **Routing rule:** do Dribbble, Behance, Bing Images and any signed-in site (Mobbin, Pinterest…) **yourself in your browser tab**. Give the UI-reference subagent only what WebSearch/WebFetch can reach: Google search, App Store lookup, Screensdesign, Adapty, Figma Community, articles. Use JS on a results page to collect the image URL, source URL and likes or appreciations in one call, instead of screenshotting.
 

@@ -28,3 +28,10 @@ Add a dated line after each run where the user corrects something. These rules o
 - 2026-12-03 · Tested reference access. Dribbble and Behance search work without login in the built-in browser but block WebFetch. Pinterest shows a login wall. Google Images in the browser shows a CAPTCHA (never solve it): use Bing Images, which returns source pages incl. Behance, Dribbble and Pinterest. Google text search works via the WebSearch tool. The routing table is in research-sources.md.
 - 2026-12-03 · User: never leave Pinterest out. Preflight checks the Pinterest login in the pane; if logged out, the kickoff asks the user to sign in (with a Skip option). Re-check after they sign in. The user types their own credentials; never take or type passwords.
 - 2026-12-03 · User: never compromise research depth to save credits. Agents keep the session model with no tool caps; reviews 80+ per app (until no new themes); every key screen gets a mockup. Save only on mechanics: compact page reading, grep instead of printing whole files, caching, the report kit, no duplicate work.
+- 2026-12-04 · Re-run on the same 3 XAPKs (v2). Results: agents with full depth read ~900 off-store reviews (v1: ~210), 48 refs (v1: 34), 29 mockups (v1: 22), official rules found (BMP timing windows, BandLab free/Pro limits, GP lesson JSON). Lessons:
+  - Several ticked flow options = **separate versions**, and the user's free-text answer pairs flows with UIs. FIXED in the SKILL kickoff rules.
+  - Account checks: one site per call; concrete signed-in signals; Refero/Page Flows can hang a batch.
+  - Dribbble hides likes when logged out; Behance degrades to a trending feed after a 403; Screensdesign avs-pr images are blurred Pro previews; Mobbin free has no niche apps (link only). All in the access table.
+  - Best new sources: Apple RSS reviews, the Zendesk help-centre API, official app help sites. Now in the agent brief.
+  - Play reviews: add Newest + Newest 1★ for trends; read raw lines; 5★ are low-information.
+  - jadx: list the package folders, then grep the DTO JSON keys; never grep the whole tree on Windows.
