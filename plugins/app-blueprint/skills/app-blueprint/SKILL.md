@@ -158,7 +158,14 @@ Invoke `ui-ux-pro-max`, `ui-styling` and `design` once each (whichever are insta
 - **Example, Settings:** latency test (BandLab), storage auto-clean + MP3 auto-conversion + keep screen awake (Groovepad), haptics and sound toggles (BMP), privacy/consent, restore purchases, backup and kid mode (ours).
 
 **Track 2: how it looks (design), from any app in any niche.**
-- **What to search:** the screen type, not the category. For example "settings screen mobile", "paywall design", "onboarding app", "music player UI", "step sequencer UI", "library list UI".
+- **Plan the keywords before searching (never search the screen's name).** For each screen, write in `report/keyword_plan.js`:
+  1. **Anatomy:** what is on it, taken from the track-1 checklist (e.g. lesson = Listen → Play, cue ring on the next pad, timeline, tempo slider).
+  2. **Pattern:** the UI pattern that decides the look, and the shipped apps that own it (lesson → "practice with note cues + tempo", owned by Duolingo Music, Melodics, Simply Piano).
+  3. **2–3 keywords per site**, written for how that site indexes:
+     - **Mobbin:** shipped app name + screen ("Duolingo music", "SoundCloud library", "CapCut add sound", "trial reminder timeline"). First check that Mobbin has the app (apps search). If none matches, write "—" and skip it, rather than searching a generic word.
+     - **Pinterest:** pattern + "ui", plus the real-world object or genre ("launchpad app ui", "rhythm game result screen", "storage usage settings ui"). Avoid ambiguous words: "level select" returns game levels, not skill level.
+     - **Dribbble:** a hyphenated tag with a **domain word** ("drum-pad", "xy-pad", "audio-effects-plugin", "duolingo-path"). Bare words drift into other industries: "launchpad" → crypto, "sound-pack" → icon sets, "choose-level" → booking.
+  4. Show each screen's anatomy, pattern and keywords in the report card, so the reader can see why the references were chosen.
 - **What to pick:** any design that fits our app's direction and the screen's feature checklist, whatever its niche. A fitness app's settings or a finance app's paywall is fine if it works for us.
 - **When the flow and UX come from the APK** (reference mode), the structure is already fixed, so go straight to design references for each screen's look.
 - **No popularity proof needed.** Don't collect likes, views or ratings for design references. Record **why it fits**.
