@@ -67,6 +67,20 @@ function references(mdPath, srcResolver = (s) => s) {
 }
 // direction({cls, name, headFont, idea, swatches:[hex], meta:'html', screens:[phone()…]})
 const direction = (d) => `<div class="dir ${d.cls}"><div class="dir-head"><div><h3 style="font-family:'${d.headFont}',system-ui,sans-serif">${d.name}</h3><p class="small">${d.idea}</p></div><div class="sw">${d.swatches.map((c) => `<i style="background:${c}" title="${c}"></i>`).join('')}</div><div class="small">${d.meta}</div></div><div class="phones">${d.screens.join('')}</div></div>`;
+// perScreen(screens, designMap, refsMdPath): the "per-screen base" section.
+// screens: [{id, name, ver, items:[[feature, whoHasIt, 'M'|'D:O#'|'S', note]]}]
+// designMap: {screenId: [ 'refKey' + fit as ['as1','fit'] | {app, src, img, fit} ]}
+function perScreen(screens, designMap, refsMdPath, srcResolver = (s) => s) {
+  const rows = refsMdPath ? references(refsMdPath).rows : [];
+  const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+  const tag = (t) => (t.startsWith('M') ? '<span class="tg m">must-have</span>' : t.startsWith('D') ? `<span class="tg d">differentiator${t.includes(':') ? ' · ' + t.split(':')[1] : ''}</span>` : '<span class="tg s">skip</span>');
+  const card = (d) => {
+    const r = Array.isArray(d) && byKey[d[0]] ? { app: byKey[d[0]].app, src: srcResolver(byKey[d[0]].src), img: byKey[d[0]].img, fit: d[1] } : d;
+    const img = r.img ? `<img loading="lazy" src="${r.img}" alt="${esc(r.app)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'imgfb',textContent:'image unavailable'}))"/>` : '<div class="imgfb">link only</div>';
+    return `<a class="ref" href="${r.src}" target="_blank" rel="noopener"><div class="refimg">${img}</div><b>${esc(r.app)}</b><small class="take">${esc(r.fit)}</small></a>`;
+  };
+  return screens.map((s) => `<div class="pscard"><h3>${s.name} <span class="small">· ${s.ver || ''}</span></h3><div class="ps2"><div><p class="lbl">What to add (similar apps + reference APK code)</p><table><tr><th>Feature / element</th><th>Who has it</th><th>Call</th><th>Note</th></tr>${s.items.map(([f, w, t, n]) => `<tr><td>${f}</td><td class="small">${w}</td><td>${tag(t)}</td><td class="small">${n || ''}</td></tr>`).join('')}</table></div><div><p class="lbl">How it looks (design refs, any niche)</p><div class="refrow">${(designMap[s.id] || []).map(card).join('')}</div></div></div></div>`).join('');
+}
 const section = (id, title, lead, inner) => `<section id="${id}"><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}${inner}</section>`;
 
 // page({title, brand, nav, body, themes, icons, fonts, extraCss})
@@ -80,4 +94,4 @@ ${o.icons ? sprite(o.icons) : ''}
 <main class="wrap">${o.body}</main></body></html>`;
 }
 
-module.exports = { CSS, esc, loadIcons, sprite, icon, emoji3d, theme, phone, bnav, chips, cover, wave, plan, sheet, modal, tag, V, N, table, mark, featureMatrix, heatmap, opp, appCard, references, direction, section, page };
+module.exports = { perScreen, CSS, esc, loadIcons, sprite, icon, emoji3d, theme, phone, bnav, chips, cover, wave, plan, sheet, modal, tag, V, N, table, mark, featureMatrix, heatmap, opp, appCard, references, direction, section, page };

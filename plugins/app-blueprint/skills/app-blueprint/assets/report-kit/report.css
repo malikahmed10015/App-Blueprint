@@ -94,3 +94,6 @@ th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px soli
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.box h3{margin-top:0}
 .tok{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tok div{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);font-size:12px}.tok i{display:block;height:44px}.tok span{display:block;padding:5px 8px}
 pre{background:#17161A;color:#EDEAF5;border-radius:12px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.45}
+
+/* per-screen base */
+.pscard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}.pscard h3{margin:0 0 8px}.ps2{display:grid;grid-template-columns:1fr;gap:12px}.ps2 table{font-size:12.5px}.lbl{font-weight:600;margin:0 0 6px;font-size:13px}.tg{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;white-space:nowrap}.tg.m{background:#E3F6EC;color:#14794A}.tg.d{background:#E8E5FB;color:#4B36C4}.tg.s{background:#F1F0F3;color:#8A8693}.ps2 .ref{flex-basis:132px}.ps2 .refimg{height:220px}
