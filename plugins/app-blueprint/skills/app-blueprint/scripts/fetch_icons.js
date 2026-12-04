@@ -63,7 +63,7 @@ function match(set, names, bases, fam, style) {
   return null;
 }
 
-// Local cache inside the skill: collection name lists + icon bodies → repeat runs need few or no requests.
+// Local cache in ~/.cache/app-blueprint/icons (outside the skill, so plugin updates keep it): collection name lists + icon bodies → repeat runs need few or no requests.
 const path = require('path');
 const CACHE = process.env.APP_BLUEPRINT_CACHE || path.join(require('os').homedir(), '.cache', 'app-blueprint', 'icons'); // outside the skill/plugin folder (plugin updates replace it)
 fs.mkdirSync(CACHE, { recursive: true });

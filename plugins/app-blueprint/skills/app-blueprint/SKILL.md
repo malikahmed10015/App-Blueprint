@@ -23,6 +23,7 @@ description: "Manual only (/app-blueprint). New-app research kit: competitor tea
 | `references/report-template.md` | Step 9: sections, length caps, mockup rules |
 | `scripts/apk_scan.js` | `node scripts/apk_scan.js <apk/xapk/folder> <outDir>`: no Java needed |
 | `scripts/fetch_icons.js` | `node scripts/fetch_icons.js report/icons.json solar:bold,ph:fill`: cached |
+| `scripts/design_brief.js` | Step 7: `node scripts/design_brief.js "<product> <keywords>" --out report/design_brief.md`: `ui-ux-pro-max` design system without Python |
 | `scripts/report_kit.js`, `assets/report-kit/example_build.js` | Step 9: report builder |
 
 ## Efficiency rules: save on mechanics, never on research
@@ -54,7 +55,7 @@ Credits are saved only by not wasting tokens on the mechanics below.
   - Never block the rest of the work on it.
   - If it's still running at report time, mark those points *inferred*.
 - **Design skills.**
-  - Invoke each once. Open their reference files and data whenever a design question needs them.
+  - Invoke them at step 7 only (mockups), not while researching. Invoke each once, then open their reference files and data whenever a design question needs them.
 - **Report.**
   - Use the kit, so tokens go on content rather than on CSS and boilerplate.
   - Mock up **every key screen** in each direction, sharing screen functions across directions.
@@ -67,7 +68,7 @@ Credits are saved only by not wasting tokens on the mechanics below.
 | Design skills `ui-ux-pro-max`, `ui-styling`, `design` (session skill list, plain or `plugin:skill` names, or `~/.claude/skills/<name>`) | Kickoff "install" option. On yes, offer them via `SearchPlugins` → `SuggestPluginInstall`; meanwhile use the fallback principles in `research-sources.md`. |
 | `node -v` | Ask the user to install Node LTS; otherwise analyse by hand. |
 | Java + jadx (`java -version`, `jadx --version`, `~/tools/jdk-*`, `~/tools/jadx/bin`) | Kickoff "install" option. Use the portable, sha256-checked Adoptium JRE (see `apk-analysis.md`). |
-| Python | Read the `ui-ux-pro-max/data/*.csv` files directly. Never ask to install Python. |
+| Python | Use `scripts/design_brief.js` (Node), which reads `ui-ux-pro-max`'s data the same way. Never ask to install Python. |
 | **Pinterest login.** Open pinterest.com in your own pane tab; a "Log in" button or the "Welcome to Pinterest" dialog means logged out. | The Pinterest question below. Never skip it silently; never type credentials. |
 
 ## 0. Kickoff: ONE question round, then never stop
@@ -147,7 +148,7 @@ Write `apps/<slug>/notes.md` once per app with:
 - Reference mode adds a **mapping table** (ref screen → ours → kept → improved → O-ID) and a coverage line.
 
 ## 6. Per screen: two separate tracks, "what to add" and "how it looks"
-Invoke `ui-ux-pro-max`, `ui-styling` and `design` once each (whichever are installed). They inform; evidence decides.
+No design skills here: this step only researches. `ui-ux-pro-max` and the other design skills run at step 7, when the mockups are made.
 
 **Track 1: what to add (features and content), from similar apps.** For every key screen, build a **feature checklist**:
 - **Sources:**
@@ -181,12 +182,33 @@ Invoke `ui-ux-pro-max`, `ui-styling` and `design` once each (whichever are insta
 2. Per screen, name its final base: the checklist from track 1 + the design references from track 2.
 3. Apply the anti-robotic checklist.
 
-## 7. Directions
-- One direction per ticked UI option, 2–3 in total.
-- Each has a name, an idea, a palette, a type pair, and ONE icon family: Lucide, Hugeicons, Solar, Phosphor or Material Symbols. For 3D, use Fluent Emoji 3D or IconScout (`search_assets` with `asset: "3d"`).
-- Mock up every key screen with real content.
-- **Recommendation:** pick one, say what to borrow and what to leave out, plus two risks.
-- A design-system starter for the chosen direction.
+## 7. Directions: design like a senior designer, with `ui-ux-pro-max`
+This is where the design skills run, right before any mockup is drawn. Follow `ui-ux-pro-max`'s own workflow; its data and rules decide the visual system, and the research decides the content and structure.
+
+1. **Invoke `ui-ux-pro-max`** with the Skill tool, then `ui-styling` and `design` (whichever are installed). Follow their instructions for this step.
+2. **Analyse (its step 1):** product type, audience and context, style keywords, stack = `jetpack-compose`.
+3. **Design system (its step 2), one per direction:**
+   - With Python: `python <ui-ux-pro-max>/scripts/search.py "<product type> <2–4 keywords>" --design-system -p "<App>"`, plus dials (`--variance`, `--motion`, `--density`) to make the directions really differ.
+   - Without Python: `node scripts/design_brief.js "<product type> <2–4 keywords>" --out report/design_brief.md`. It reads the same data: product row, reasoning, palette, styles, type pairs, motion, UX, app-interface and Compose rules, and the pre-delivery checklist.
+   - **Check the match** (section 1 of the brief). If it is off-topic, retry once with a narrower query, or force the right row with `--product <No>`. Never present a fallback as a database match.
+4. **Build each direction from the brief:**
+   - Name, idea, palette, type pair and ONE icon family (Lucide, Hugeicons, Solar, Phosphor or Material Symbols; 3D from Fluent Emoji 3D or IconScout via `search_assets` with `asset: "3d"`).
+   - Keep the brief's colour roles (background, surface, primary, on-primary, muted, border, destructive). Change hues only for the brand, then recheck contrast.
+   - Use its style effects, motion timing and anti-patterns. Write a **design decisions** table: brief says → we do → why (brand, reference-match 80%, O-ID).
+5. **Focused lookups (its step 3)** for each screen's hard parts, e.g. pads = touch targets, pressed feedback, latency cue; paywall = close visibility, plan clarity. Use `search.py "<concern>" --domain ux`, or grep `ux-guidelines.csv` / `app-interface.csv`.
+6. **Mock up every key screen** with real content, following `references/quick-reference.md` §1–§3 and `references/pro-rules.md` of `ui-ux-pro-max`:
+   - every text pair ≥ 4.5:1;
+   - touch targets ≥ 48dp, with 8dp+ gaps;
+   - SVG icons from one family, no emoji as icons;
+   - pressed, disabled, loading and empty states;
+   - safe areas;
+   - a 4/8dp spacing rhythm;
+   - bottom nav ≤ 5 items;
+   - semantic tokens, never hard-coded per-screen colours.
+7. **Pre-delivery checklist (its "Before Delivering App UI"):** run `pro-rules.md`'s checklist on every direction. Fix what fails before the report. Put a short pass/fixed table per direction in the report.
+8. **Stack rules (its step 4):** the brief's `jetpack-compose` rules go into the build plan (step 8).
+9. **Recommendation:** pick one direction, say what to borrow and what to leave out, plus two risks.
+10. **Design-system starter** for the chosen direction, built from the brief: tokens light and dark, type scale, spacing, radius, motion tokens, icons, core components.
 
 ## 8. Build plan (Kotlin + Compose)
 Following `compose-build-plan.md`:
@@ -202,6 +224,7 @@ Following `compose-build-plan.md`:
 3. Build `report/<App>-blueprint.html` and copy it to the folder root.
 4. Check it:
    - one JS call: all sections present, 0 clipped `.scr`, 0 "image unavailable" cards, and no sideways scroll at phone width (~375px);
+   - the step-7 pre-delivery checklist is in the report for every direction, with nothing left failing;
    - one screenshot pass.
 
    An offline snapshot without remote images or fonts is fine.

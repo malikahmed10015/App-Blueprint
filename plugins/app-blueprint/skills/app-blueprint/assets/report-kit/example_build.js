@@ -3,8 +3,19 @@
 const fs = require('fs'), path = require('path');
 // Set KIT to <skill base dir>/scripts/report_kit.js when this file is copied into a run's report/ folder.
 const KIT = process.env.APP_BLUEPRINT_KIT || path.join(__dirname, '..', '..', 'scripts', 'report_kit.js');
+// In a run, set this to '<App>-blueprint.html'.
+const OUT_NAME = 'example-report.html';
+if (!fs.existsSync(KIT)) {
+  console.error(`Report kit not found at ${KIT}\nSet KIT (line 5) to <skill base dir>/scripts/report_kit.js, or run with APP_BLUEPRINT_KIT=<that path>.`);
+  process.exit(1);
+}
 const kit = require(KIT);
-const icons = kit.loadIcons(process.argv[2] || path.join(__dirname, 'icons.json'));
+const ICONS = process.argv[2] || path.join(__dirname, 'icons.json');
+if (!fs.existsSync(ICONS)) {
+  console.error(`icons.json not found at ${ICONS}\nRun first: node <skill>/scripts/fetch_icons.js report/icons.json solar:bold,ph:fill`);
+  process.exit(1);
+}
+const icons = kit.loadIcons(ICONS);
 const fams = Object.keys(icons.families);
 const A = kit.icon(icons, fams[0]), B = kit.icon(icons, fams[1] || fams[0]);
 
@@ -30,5 +41,5 @@ const body = [
     + kit.direction({ cls: 'dirB', name: 'B · Light', headFont: 'Space Grotesk', idea: 'Own UI.', swatches: ['#FBF7F2', '#E8590C'], meta: `Icons: ${fams[1] || fams[0]}`, screens: [home(B, 'B1 · Home'), paywall(B)] })),
 ].join('');
 const html = kit.page({ title: 'Example — App Blueprint', brand: 'Example blueprint', nav: [['verdict', 'Verdict'], ['across', 'Across'], ['opps', 'Opportunities'], ['perscreen', 'Per screen'], ['dirs', 'Directions']], body, themes, icons });
-fs.writeFileSync(path.join(process.argv[3] || __dirname, 'example-report.html'), html);
-console.log('example-report.html', (html.length / 1024).toFixed(0) + ' KB');
+fs.writeFileSync(path.join(process.argv[3] || __dirname, OUT_NAME), html);
+console.log(OUT_NAME, (html.length / 1024).toFixed(0) + ' KB');
