@@ -88,7 +88,7 @@ async function getJson(pathAndQuery) { // retries 429 with short capped backoff 
 
 (async () => {
   const res = { families: {}, fluent3d: {}, resolved: {}, missing: [] };
-  for (const spec of famArg.split(',')) {
+  for (const spec of famArg.split(',').map((s) => s.trim()).filter(Boolean)) {
     const [fam, style] = spec.split(':');
     res.families[fam] = {}; res.resolved[fam] = {};
     try {

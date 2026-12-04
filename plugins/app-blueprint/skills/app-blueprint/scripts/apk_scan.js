@@ -108,7 +108,12 @@ if (stat.isDirectory()) {
   archive = readFolder(root);
 } else {
   const buf = fs.readFileSync(inputAbs);
-  const outer = readZip(buf);
+  let outer;
+  try { outer = readZip(buf); } catch (e) {
+    console.error(`Not an APK/XAPK/APKS archive: ${inputAbs} (${(buf.length / 1024).toFixed(0)} KB, ${e.message}).\nThe file may be an incomplete download or a web page saved with an .apk name. Ask for the real file.`);
+    try { if (!fs.readdirSync(outDir).length) fs.rmdirSync(outDir); } catch {}
+    process.exit(1);
+  }
   const innerApks = [...outer.entries.keys()].filter((n) => n.toLowerCase().endsWith('.apk'));
   if (!outer.entries.has('AndroidManifest.xml') && innerApks.length) {
     // bundle: base.apk first, then splits

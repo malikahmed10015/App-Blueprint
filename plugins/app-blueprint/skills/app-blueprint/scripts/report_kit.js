@@ -60,7 +60,9 @@ const opp = (id, title, detail) => `<div class="opp"><b class="id">${id}</b><div
 const appCard = (a) => `<article class="app"><h3>${a.name}</h3><p class="verdict">${a.verdict}</p><div class="chipset">${a.features.map(([f, paid]) => `<span class="${paid ? 'paid' : ''}">${f}</span>`).join('')}</div><div class="cols"><div><h4>Where it's good</h4><ul>${a.good.map((x) => `<li>${x}</li>`).join('')}</ul></div><div><h4>Where users get frustrated</h4><ul>${a.bad.map((x) => `<li>${x}</li>`).join('')}</ul></div></div><h4>Where we do better</h4><ul>${a.better.map((x) => `<li>${x}</li>`).join('')}</ul><h4>${a.contentTitle || 'Content & editor approach'}</h4><p>${a.content}</p><h4>Code overview</h4><p>${a.code}</p></article>`;
 // references(mdPath): reads the run's refs/references.md table (| key | screen | app | source | image | proof | take |) → grouped thumbnail rows
 function references(mdPath, srcResolver = (s) => s) {
-  const rows = fs.readFileSync(mdPath, 'utf8').split('\n').filter((l) => /^\| [a-z]{2,3}\d+ \|/.test(l)).map((l) => {
+  if (!fs.existsSync(mdPath)) throw new Error(`references.md not found: ${mdPath} (pass null to perScreen if this run has no refs file)`);
+  // row key = letters + number (as1, PW12, dribbble3); header and separator rows have no such key
+  const rows = fs.readFileSync(mdPath, 'utf8').split(/\r?\n/).filter((l) => /^\|\s*[A-Za-z]{1,12}\d+\s*\|/.test(l)).map((l) => {
     const c = l.split('|').map((x) => x.trim());
     // image column may hold a note like "— (link only)": only real URLs become <img>
     return { key: c[1], screen: c[2], app: c[3], src: c[4], img: imgUrl(c[5]), proof: c[6], take: c[7] };
@@ -94,7 +96,7 @@ function perScreen(screens, designMap, refsMdPath, srcResolver = (s) => s, keywo
     const q = (a, none) => (a && a.length ? a.map((x) => `<code>${esc(x)}</code>`).join(' ') : `<span class="small">${none}</span>`);
     return `<div class="kw"><b>Anatomy:</b> ${esc(k.anatomy)}<br><b>Pattern searched:</b> ${esc(k.pattern)}<br><b>Mobbin</b> ${q(k.mobbin, '— no matching app')} · <b>Pinterest</b> ${q(k.pinterest, '—')} · <b>Dribbble</b> ${q(k.dribbble, '—')}</div>`;
   };
-  return screens.map((s) => `<div class="pscard"><h3>${s.name} <span class="small">· ${s.ver || ''}</span></h3><div class="ps2"><div><p class="lbl">What to add (similar apps + reference APK code)</p><table><tr><th>Feature / element</th><th>Who has it</th><th>Call</th><th>Note</th></tr>${s.items.map(([f, w, t, n]) => `<tr><td>${f}</td><td class="small">${w}</td><td>${tag(t)}</td><td class="small">${n || ''}</td></tr>`).join('')}</table></div><div><p class="lbl">How it looks (design refs, any niche)</p>${kw(s.id)}<div class="refrow">${(designMap[s.id] || []).map(card).join('')}</div></div></div></div>`).join('');
+  return screens.map((s) => `<div class="pscard"><h3>${s.name} <span class="small">· ${s.ver || ''}</span></h3><div class="ps2"><div><p class="lbl">What to add (similar apps + reference APK code)</p><table><tr><th>Feature / element</th><th>Who has it</th><th>Call</th><th>Note</th></tr>${(s.items || []).map(([f, w, t, n]) => `<tr><td>${f}</td><td class="small">${w}</td><td>${tag(t)}</td><td class="small">${n || ''}</td></tr>`).join('')}</table></div><div><p class="lbl">How it looks (design refs, any niche)</p>${kw(s.id)}<div class="refrow">${(designMap[s.id] || []).map(card).join('')}</div></div></div></div>`).join('');
 }
 const section = (id, title, lead, inner) => `<section id="${id}"><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}${inner}</section>`;
 
