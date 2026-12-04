@@ -99,3 +99,8 @@ pre{background:#17161A;color:#EDEAF5;border-radius:12px;padding:14px;overflow:au
 .pscard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}.pscard h3{margin:0 0 8px}.ps2{display:grid;grid-template-columns:1fr;gap:12px}.ps2 table{font-size:12.5px}.lbl{font-weight:600;margin:0 0 6px;font-size:13px}.tg{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;white-space:nowrap}.tg.m{background:#E3F6EC;color:#14794A}.tg.d{background:#E8E5FB;color:#4B36C4}.tg.s{background:#F1F0F3;color:#8A8693}.ps2 .ref{flex-basis:132px}.ps2 .refimg{height:220px}
 /* keyword plan box + link-only cards (Mobbin images are signed URLs, so cards link out) */
 .kw{font-size:12px;background:#F6F4FA;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;line-height:1.6}.kw code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:11.5px}.ps2 .ref.lo .refimg,.ref.lo .refimg{height:70px;background:#F3F1F7}.ref.lo .imgfb{font-size:11px;padding:0 8px;text-align:center}
+/* small screens (phone, narrow pane): wide tables scroll inside their own box, grids stack */
+@media (max-width:720px){.wrap{padding:0 12px 60px}header.top .wrap{padding:10px 12px}table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.kpis{grid-template-columns:1fr 1fr}.app{padding:16px 14px}.app .cols{grid-template-columns:1fr}.pscard{padding:14px 12px}main img,main svg{max-width:100%}main pre,main code{white-space:pre-wrap;word-break:break-word}}
+/* grid children may shrink, so a long .refrow scrolls inside its card instead of widening the page */
+.ps2>*,.app .cols>*,.kpis>*,.two>*,.grid2>*{min-width:0}
+@media (max-width:720px){.two{grid-template-columns:1fr}}

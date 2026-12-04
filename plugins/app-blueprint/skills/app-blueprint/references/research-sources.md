@@ -69,7 +69,7 @@ Use **every free source on every run**, and **add the account sites the user tic
 **Free sources: concepts (only those with high likes or real UX research):**
 - **Dribbble** (`dribbble.com/search/<query>`, also `/shots/popular`): check likes and views on the shot page.
 - **Behance** (`behance.net/search/projects?search=<query>`): prefer case studies with research, personas and flows. WebFetch is often refused, so use Google `site:behance.net` or the browser.
-- **Figma Community** (figma.com/community): UI kits and app files, often with real component structure.
+- **Figma Community** (figma.com/community): UI kits and app files, often with real component structure. Cover images (`s3-alpha.figma.com/hub/…`) expire, so record Figma refs as link only.
 - **Pinterest** and **Muzli** (muz.li): moodboards and trend scans only.
 - **UI8 / Uplabs / Collect UI**: free previews only, for inspiration.
 

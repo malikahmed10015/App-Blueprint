@@ -13,6 +13,7 @@ const zlib = require('zlib');
 const input = process.argv[2];
 if (!input) { console.error('Usage: node apk_scan.js <apk|xapk|apks|apkm|folder> [outDir]'); process.exit(1); }
 const inputAbs = path.resolve(input);
+if (!fs.existsSync(inputAbs)) { console.error(`Not found: ${inputAbs}\nCheck the path to the APK/XAPK file or the unpacked folder.`); process.exit(1); }
 const outDir = path.resolve(process.argv[3] || path.join(path.dirname(inputAbs), 'scan'));
 fs.mkdirSync(outDir, { recursive: true });
 const notes = [];

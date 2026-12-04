@@ -11,6 +11,10 @@
 const fs = require('fs'), path = require('path');
 const CSS = fs.readFileSync(path.join(__dirname, '..', 'assets', 'report-kit', 'report.css'), 'utf8');
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Only stable image URLs become <img>. Notes ("— link only") and hosts whose links expire
+// (Mobbin's signed bytescale URLs, Figma Community covers on s3-alpha) become link-only cards.
+const EXPIRING_IMG = /bytescale\.mobbin\.com|s3-alpha\.figma\.com\/hub\//;
+const imgUrl = (u) => (/^(https?:|data:)/.test(u || '') && !EXPIRING_IMG.test(u) ? u : '');
 
 // ---------- icons ----------
 const loadIcons = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -59,7 +63,7 @@ function references(mdPath, srcResolver = (s) => s) {
   const rows = fs.readFileSync(mdPath, 'utf8').split('\n').filter((l) => /^\| [a-z]{2,3}\d+ \|/.test(l)).map((l) => {
     const c = l.split('|').map((x) => x.trim());
     // image column may hold a note like "— (link only)": only real URLs become <img>
-    return { key: c[1], screen: c[2], app: c[3], src: c[4], img: /^(https?:|data:)/.test(c[5]) ? c[5] : '', proof: c[6], take: c[7] };
+    return { key: c[1], screen: c[2], app: c[3], src: c[4], img: imgUrl(c[5]), proof: c[6], take: c[7] };
   });
   const groups = {};
   rows.forEach((r) => { (groups[r.screen.split('/')[0].replace(/\+.*/, '').trim()] ||= []).push(r); });
@@ -80,6 +84,7 @@ function perScreen(screens, designMap, refsMdPath, srcResolver = (s) => s, keywo
   const card = (d) => {
     const r = Array.isArray(d) ? (byKey[d[0]] ? { app: byKey[d[0]].app, src: srcResolver(byKey[d[0]].src), img: byKey[d[0]].img, fit: d[1] } : null) : d;
     if (!r) return '';
+    r.img = imgUrl(r.img);
     const img = r.img ? `<img loading="lazy" src="${r.img}" alt="${esc(r.app)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'imgfb',textContent:'image unavailable'}))"/>` : '<div class="imgfb">link only · open the source</div>';
     return `<a class="ref${r.img ? '' : ' lo'}" href="${r.src}" target="_blank" rel="noopener"><div class="refimg">${img}</div><b>${esc(r.app)}</b><small class="take">${esc(r.fit)}</small></a>`;
   };
@@ -104,4 +109,4 @@ ${o.icons ? sprite(o.icons) : ''}
 <main class="wrap">${o.body}</main></body></html>`;
 }
 
-module.exports = { perScreen, CSS, esc, loadIcons, sprite, icon, emoji3d, theme, phone, bnav, chips, cover, wave, plan, sheet, modal, tag, V, N, table, mark, featureMatrix, heatmap, opp, appCard, references, direction, section, page };
+module.exports = { perScreen, imgUrl, CSS, esc, loadIcons, sprite, icon, emoji3d, theme, phone, bnav, chips, cover, wave, plan, sheet, modal, tag, V, N, table, mark, featureMatrix, heatmap, opp, appCard, references, direction, section, page };

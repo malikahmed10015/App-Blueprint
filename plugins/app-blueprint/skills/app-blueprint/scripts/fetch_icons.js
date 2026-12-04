@@ -9,6 +9,9 @@
 const fs = require('fs');
 const [out, famArg = 'lucide', extraArg = ''] = process.argv.slice(2);
 if (!out) { console.error('Usage: node fetch_icons.js <out.json> <family[:style],…> [key=name1|name2,…]'); process.exit(1); }
+const FAMILIES = ['lucide', 'hugeicons', 'solar', 'ph', 'material-symbols'];
+const unknown = famArg.split(',').map((s) => s.split(':')[0].trim()).filter((f) => !FAMILIES.includes(f));
+if (unknown.length) { console.error(`Unknown icon family: ${unknown.join(', ')}. Use one of: ${FAMILIES.join(', ')} (e.g. solar:bold,ph:fill).`); process.exit(1); }
 
 // logical key → candidate base names in priority order (covers the five families)
 const KEYS = {
