@@ -19,9 +19,16 @@ const body = [
   kit.section('verdict', 'Verdict', 'One headline sentence + 3 bullets.', '<div class="kpis"><div><small>Top opportunity</small><b>O1</b></div><div><small>Angle</small><b>…</b></div><div><small>Direction</small><b>A</b></div></div>'),
   kit.section('across', 'Across the apps', '', kit.featureMatrix([['Feature X', 'y', 'x', 'p:pro', 'y']], ['App 1', 'App 2', 'App 3', 'Ours']) + kit.heatmap([['Ads', [3, '50%'], [1, '5%'], [0, '—']]], ['App 1', 'App 2', 'App 3'])),
   kit.section('opps', 'Opportunities', '', kit.opp('O1', 'Title', 'Detail with evidence.')),
+  // Per-screen base: in a run, screens come from report/screens_data.js, refs from report/design_refs.js,
+  // keywords from report/keyword_plan.js (anatomy → pattern → 2–3 keywords per site).
+  kit.section('perscreen', 'Per-screen base', 'What to add + how it looks.', kit.perScreen(
+    [{ id: 'settings', name: 'Settings', ver: 'A + B', items: [['Storage clean-up', 'App 1', 'M', ''], ['Latency test', 'App 2', 'D:O1', 'fixes lag reviews'], ['Social login', '—', 'S', 'not needed offline']] }],
+    { settings: [{ app: 'Example (Dribbble)', src: 'https://dribbble.com/', img: '', fit: 'Storage ring + clean-up list' }] },
+    null, undefined,
+    [{ id: 'settings', anatomy: 'Latency test, storage clean-up, toggles', pattern: 'storage management settings', mobbin: ['Spotify storage'], pinterest: ['storage usage settings ui'], dribbble: ['storage-management'] }])),
   kit.section('dirs', 'Directions', '', kit.direction({ cls: 'dirA', name: 'A · Dark', headFont: 'Space Grotesk', idea: 'Reference-match.', swatches: ['#0A0A0F', '#7C5CFF'], meta: `Icons: ${fams[0]}`, screens: [home(A, 'A1 · Home'), paywall(A)] })
     + kit.direction({ cls: 'dirB', name: 'B · Light', headFont: 'Space Grotesk', idea: 'Own UI.', swatches: ['#FBF7F2', '#E8590C'], meta: `Icons: ${fams[1] || fams[0]}`, screens: [home(B, 'B1 · Home'), paywall(B)] })),
 ].join('');
-const html = kit.page({ title: 'Example — App Blueprint', brand: 'Example blueprint', nav: [['verdict', 'Verdict'], ['across', 'Across'], ['opps', 'Opportunities'], ['dirs', 'Directions']], body, themes, icons });
+const html = kit.page({ title: 'Example — App Blueprint', brand: 'Example blueprint', nav: [['verdict', 'Verdict'], ['across', 'Across'], ['opps', 'Opportunities'], ['perscreen', 'Per screen'], ['dirs', 'Directions']], body, themes, icons });
 fs.writeFileSync(path.join(process.argv[3] || __dirname, 'example-report.html'), html);
 console.log('example-report.html', (html.length / 1024).toFixed(0) + ' KB');

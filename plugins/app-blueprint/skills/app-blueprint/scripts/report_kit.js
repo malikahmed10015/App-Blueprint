@@ -58,28 +58,38 @@ const appCard = (a) => `<article class="app"><h3>${a.name}</h3><p class="verdict
 function references(mdPath, srcResolver = (s) => s) {
   const rows = fs.readFileSync(mdPath, 'utf8').split('\n').filter((l) => /^\| [a-z]{2,3}\d+ \|/.test(l)).map((l) => {
     const c = l.split('|').map((x) => x.trim());
-    return { key: c[1], screen: c[2], app: c[3], src: c[4], img: c[5], proof: c[6], take: c[7] };
+    // image column may hold a note like "— (link only)": only real URLs become <img>
+    return { key: c[1], screen: c[2], app: c[3], src: c[4], img: /^(https?:|data:)/.test(c[5]) ? c[5] : '', proof: c[6], take: c[7] };
   });
   const groups = {};
   rows.forEach((r) => { (groups[r.screen.split('/')[0].replace(/\+.*/, '').trim()] ||= []).push(r); });
-  const html = Object.entries(groups).map(([g, rs]) => `<div class="refgroup"><h4>${esc(g)}</h4><div class="refrow">${rs.map((r) => `<a class="ref" href="${srcResolver(r.src)}" target="_blank" rel="noopener"><div class="refimg"><img loading="lazy" src="${r.img}" alt="${esc(r.app + ' ' + r.screen)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'imgfb',textContent:'image unavailable'}))"/></div><b>${esc(r.app)}</b><small>${esc(r.proof)}</small><small class="take">${esc(r.take)}</small></a>`).join('')}</div></div>`).join('');
+  const html = Object.entries(groups).map(([g, rs]) => `<div class="refgroup"><h4>${esc(g)}</h4><div class="refrow">${rs.map((r) => `<a class="ref${r.img ? '' : ' lo'}" href="${srcResolver(r.src)}" target="_blank" rel="noopener"><div class="refimg">${r.img ? `<img loading="lazy" src="${r.img}" alt="${esc(r.app + ' ' + r.screen)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'imgfb',textContent:'image unavailable'}))"/>` : '<div class="imgfb">link only · open the source</div>'}</div><b>${esc(r.app)}</b><small>${esc(r.proof)}</small><small class="take">${esc(r.take)}</small></a>`).join('')}</div></div>`).join('');
   return { rows, html };
 }
 // direction({cls, name, headFont, idea, swatches:[hex], meta:'html', screens:[phone()…]})
 const direction = (d) => `<div class="dir ${d.cls}"><div class="dir-head"><div><h3 style="font-family:'${d.headFont}',system-ui,sans-serif">${d.name}</h3><p class="small">${d.idea}</p></div><div class="sw">${d.swatches.map((c) => `<i style="background:${c}" title="${c}"></i>`).join('')}</div><div class="small">${d.meta}</div></div><div class="phones">${d.screens.join('')}</div></div>`;
-// perScreen(screens, designMap, refsMdPath): the "per-screen base" section.
+// perScreen(screens, designMap, refsMdPath, srcResolver, keywordPlan): the "per-screen base" section.
 // screens: [{id, name, ver, items:[[feature, whoHasIt, 'M'|'D:O#'|'S', note]]}]
-// designMap: {screenId: [ 'refKey' + fit as ['as1','fit'] | {app, src, img, fit} ]}
-function perScreen(screens, designMap, refsMdPath, srcResolver = (s) => s) {
+// designMap: {screenId: [ 'refKey' + fit as ['as1','fit'] | {app, src, img, fit} ]}  (no img = link-only card, e.g. Mobbin)
+// keywordPlan (report/keyword_plan.js): [{id, anatomy, pattern, mobbin:[], pinterest:[], dribbble:[]}] → shown above the refs
+function perScreen(screens, designMap, refsMdPath, srcResolver = (s) => s, keywordPlan = []) {
   const rows = refsMdPath ? references(refsMdPath).rows : [];
   const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+  const kwBy = Object.fromEntries((keywordPlan || []).map((k) => [k.id, k]));
   const tag = (t) => (t.startsWith('M') ? '<span class="tg m">must-have</span>' : t.startsWith('D') ? `<span class="tg d">differentiator${t.includes(':') ? ' · ' + t.split(':')[1] : ''}</span>` : '<span class="tg s">skip</span>');
   const card = (d) => {
-    const r = Array.isArray(d) && byKey[d[0]] ? { app: byKey[d[0]].app, src: srcResolver(byKey[d[0]].src), img: byKey[d[0]].img, fit: d[1] } : d;
-    const img = r.img ? `<img loading="lazy" src="${r.img}" alt="${esc(r.app)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'imgfb',textContent:'image unavailable'}))"/>` : '<div class="imgfb">link only</div>';
-    return `<a class="ref" href="${r.src}" target="_blank" rel="noopener"><div class="refimg">${img}</div><b>${esc(r.app)}</b><small class="take">${esc(r.fit)}</small></a>`;
+    const r = Array.isArray(d) ? (byKey[d[0]] ? { app: byKey[d[0]].app, src: srcResolver(byKey[d[0]].src), img: byKey[d[0]].img, fit: d[1] } : null) : d;
+    if (!r) return '';
+    const img = r.img ? `<img loading="lazy" src="${r.img}" alt="${esc(r.app)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'imgfb',textContent:'image unavailable'}))"/>` : '<div class="imgfb">link only · open the source</div>';
+    return `<a class="ref${r.img ? '' : ' lo'}" href="${r.src}" target="_blank" rel="noopener"><div class="refimg">${img}</div><b>${esc(r.app)}</b><small class="take">${esc(r.fit)}</small></a>`;
   };
-  return screens.map((s) => `<div class="pscard"><h3>${s.name} <span class="small">· ${s.ver || ''}</span></h3><div class="ps2"><div><p class="lbl">What to add (similar apps + reference APK code)</p><table><tr><th>Feature / element</th><th>Who has it</th><th>Call</th><th>Note</th></tr>${s.items.map(([f, w, t, n]) => `<tr><td>${f}</td><td class="small">${w}</td><td>${tag(t)}</td><td class="small">${n || ''}</td></tr>`).join('')}</table></div><div><p class="lbl">How it looks (design refs, any niche)</p><div class="refrow">${(designMap[s.id] || []).map(card).join('')}</div></div></div></div>`).join('');
+  const kw = (id) => {
+    const k = kwBy[id];
+    if (!k) return '';
+    const q = (a, none) => (a && a.length ? a.map((x) => `<code>${esc(x)}</code>`).join(' ') : `<span class="small">${none}</span>`);
+    return `<div class="kw"><b>Anatomy:</b> ${esc(k.anatomy)}<br><b>Pattern searched:</b> ${esc(k.pattern)}<br><b>Mobbin</b> ${q(k.mobbin, '— no matching app')} · <b>Pinterest</b> ${q(k.pinterest, '—')} · <b>Dribbble</b> ${q(k.dribbble, '—')}</div>`;
+  };
+  return screens.map((s) => `<div class="pscard"><h3>${s.name} <span class="small">· ${s.ver || ''}</span></h3><div class="ps2"><div><p class="lbl">What to add (similar apps + reference APK code)</p><table><tr><th>Feature / element</th><th>Who has it</th><th>Call</th><th>Note</th></tr>${s.items.map(([f, w, t, n]) => `<tr><td>${f}</td><td class="small">${w}</td><td>${tag(t)}</td><td class="small">${n || ''}</td></tr>`).join('')}</table></div><div><p class="lbl">How it looks (design refs, any niche)</p>${kw(s.id)}<div class="refrow">${(designMap[s.id] || []).map(card).join('')}</div></div></div></div>`).join('');
 }
 const section = (id, title, lead, inner) => `<section id="${id}"><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}${inner}</section>`;
 

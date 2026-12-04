@@ -490,7 +490,8 @@ if (has(/^assets\/index\.android\.bundle$/)) {
   const hermes = b && b.length > 4 && b[0] === 0xc6 && b[1] === 0x1f && b[2] === 0xbc && b[3] === 0x03;
   fw.push(`React Native (${hermes ? 'Hermes bytecode bundle' : 'plain JS bundle'}, ${kb(sizeOf('assets/index.android.bundle'))})`);
 }
-if (has(/libunity\.so$/)) fw.push('Unity');
+// A base APK from a split install has no lib/ folder, so also look for Unity's data folder and player classes.
+if (has(/libunity\.so$/) || has(/^assets\/bin\/Data\//) || countUnder('com/unity3d/player') > 0) fw.push('Unity');
 if (has(/^assets\/(www|public)\/index\.html$/)) fw.push(has(/capacitor\.config\.json$/) ? 'Capacitor (web)' : 'Cordova / Ionic (web)');
 if (has(/^assemblies\//) || has(/libmonodroid\.so$/)) fw.push('Xamarin / .NET MAUI');
 if (countUnder('org/jetbrains/compose') > 0) fw.push('Compose Multiplatform');
@@ -500,7 +501,7 @@ if (!fw.length && !classSet.length) fw.push('Unknown — no dex/sources found (r
 else if (!fw.length || composeN) {
   const kotlin = countUnder('kotlin') > 0 || has(/\.kotlin_module$/);
   const ui = composeN && layoutFiles.length > 40 ? 'Compose + Views (hybrid)' : composeN ? 'Jetpack Compose' : 'Android Views (XML layouts)';
-  fw.push(`Native ${kotlin ? 'Kotlin' : 'Java'} · ${ui}`);
+  fw.push(`${fw.length ? 'Android host: ' : 'Native '}${kotlin ? 'Kotlin' : 'Java'} · ${ui}`);
 }
 
 // Flutter Dart packages

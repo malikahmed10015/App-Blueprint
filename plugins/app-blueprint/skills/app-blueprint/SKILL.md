@@ -198,7 +198,7 @@ Following `compose-build-plan.md`:
 
 ## 9. Report
 1. Fetch the icons: `node <skill>/scripts/fetch_icons.js report/icons.json <famA:style>,<famB:style>`.
-2. Copy `assets/report-kit/example_build.js` to `report/build.js`. Set its kit path to `<skill base dir>/scripts/report_kit.js`, then fill it with the kit helpers: `section`, `appCard`, `featureMatrix`, `heatmap`, `opp`, `perScreen` (the per-screen base: keep checklists in `report/screens_data.js` and design refs in `report/design_refs.js`), `references`, `direction`, `theme`, `phone`, `bnav`, `chips`, `plan`, `sheet`, `modal`.
+2. Copy `assets/report-kit/example_build.js` to `report/build.js`. Set its kit path to `<skill base dir>/scripts/report_kit.js`, then fill it with the kit helpers: `section`, `appCard`, `featureMatrix`, `heatmap`, `opp`, `perScreen` (the per-screen base: checklists in `report/screens_data.js`, design refs in `report/design_refs.js`, and `report/keyword_plan.js` as its 5th argument so each card shows the anatomy, pattern and keywords), `references`, `direction`, `theme`, `phone`, `bnav`, `chips`, `plan`, `sheet`, `modal`.
 3. Build `report/<App>-blueprint.html` and copy it to the folder root.
 4. Check it:
    - one JS call: all sections present and 0 clipped `.scr`;
