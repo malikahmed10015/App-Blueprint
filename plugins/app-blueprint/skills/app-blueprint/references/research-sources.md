@@ -107,14 +107,17 @@ If a site refuses automated access (403/410), move on to the next source and not
 ## 4. Icons
 Use **one main family per UI**, at consistent weight and size (Compose: 24dp, stroke 1.5–2).
 
-| Family | Iconify prefix | Style notes |
-|---|---|---|
-| Lucide | `lucide:` | Clean outline, 2px stroke, very complete |
-| Hugeicons | `hugeicons:` | Stroke-rounded, friendly, large set |
-| Solar | `solar:` | Variants by suffix: `-linear`, `-bold`, `-bold-duotone`, `-broken`, `-line-duotone` (for example `solar:home-2-bold-duotone`) |
-| Phosphor | `ph:` | Weights by suffix: `-thin`, `-light`, (regular), `-bold`, `-fill`, `-duotone` (for example `ph:house-duotone`) |
-| Material Symbols | `material-symbols:` | Native Android look; `-outline`, `-rounded`, `-outline-rounded` |
-| Fluent UI System | `fluent:` | Microsoft, `-24-regular` / `-24-filled` |
+The five icon libraries the skill uses. Iconify/jsDelivr are only the **delivery channel**: same icons, same names as each official library.
+
+| Library | Official source | Iconify prefix | Style notes |
+|---|---|---|---|
+| **Lucide** | https://lucide.dev | `lucide:` | Clean outline, 2px stroke, very complete |
+| **Hugeicons** (free set) | https://hugeicons.com | `hugeicons:` | Stroke-rounded, friendly, large set |
+| **Solar** (480 Design) | https://www.figma.com/community/file/1166831539721848736 | `solar:` | Variants by suffix: `-linear`, `-bold`, `-bold-duotone`, `-broken`, `-line-duotone` (e.g. `solar:home-2-bold-duotone`) |
+| **Phosphor** | https://phosphoricons.com | `ph:` | Weights by suffix: `-thin`, `-light`, (regular), `-bold`, `-fill`, `-duotone` (e.g. `ph:house-duotone`) |
+| **Material Symbols** (Google) | https://fonts.google.com/icons | `material-symbols:` | Native Android look; `-outline`, `-rounded`, `-outline-rounded` |
+| 3D: **Fluent Emoji 3D** (Microsoft) | https://github.com/microsoft/fluentui-emoji | (PNG) | Rewards, empty states, celebrations |
+| 3D: **IconScout** | https://iconscout.com (connector `search_assets`, `asset: "3d"`) | — | 3D icons and illustrations, used when a direction needs them |
 
 - **SVG for the mockups:** run `node scripts/fetch_icons.js report/icons.json solar:bold,ph:fill` (any two families with a style hint).
   - It resolves 56 common UI icons per family locally, from the family's name list, with only 2 API calls per family. Everything is cached in `~/.cache/app-blueprint/icons/` (outside the plugin folder), so repeat runs are free.
