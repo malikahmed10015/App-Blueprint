@@ -36,11 +36,11 @@ Update later with `claude plugin marketplace update app-blueprint`.
    - which reference APKs;
    - what to install;
    - Pinterest sign-in (or skip) and other design-site accounts.
-3. **Teardown of each app.** Play data, tagged reviews, an APK scan (screens, SDKs, strings, endpoints, assets, Unity screens) and jadx in the background. Parallel research agents dig through off-store sources at full strength.
+3. **Teardown of each app.** Play data, tagged reviews, an APK scan (screens, SDKs, strings, endpoints, assets, Unity screens, bundled content) and jadx in the background. The real bundled content (packs, catalogues, templates, lessons) is opened and its formats recorded. Parallel research agents dig through off-store sources at full strength.
 4. **Synthesis.** Feature matrix, pain-point heatmap and ranked opportunities.
 5. **The plan.** Features, screen inventory, flow map, and a reference-mapping table.
 6. **UI references.** Dribbble, Behance, Pinterest, Bing Images, App Store screenshots, Screensdesign, Adapty, plus Mobbin, Page Flows or Refero if you have accounts.
-7. **The report.** Mockups use real icons (Lucide, Hugeicons, Solar, Phosphor, Material Symbols; Fluent Emoji 3D), and the build plan is included.
+7. **The report.** Mockups use real icons (Lucide, Hugeicons, Solar, Phosphor, Material Symbols; Fluent Emoji 3D), and the build plan is included, with a capability check (every feature has what it needs to be built). A consistency pass makes every section agree before the report is sent.
 
 **Deep research, no wasted credits:** research depth is never cut (full-strength parallel agents, 80+ reviews per app, every key screen mocked up). Savings come only from mechanics:
 - compact page extraction instead of reading via screenshots;

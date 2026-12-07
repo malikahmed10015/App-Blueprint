@@ -16,7 +16,8 @@ It writes:
 - `urls.txt`: URLs found in code and resources (CDNs, template APIs, config).
 - `packages.txt`: class count per package.
 - `layouts.txt`: layout, navigation, menu and font resource names.
-- `asset-schemas.md`: the top-level structure of sample JSON and zip assets (a template-format peek).
+- `asset-schemas.md`: the top-level structure of sample JSON and zip assets (a template-format peek). `res/raw/` zips and JSON are peeked first.
+- `content-files.txt`: every app content file in `assets/` and `res/raw/` (size + path, largest first), without SDK/ad files. `scan.md` → *Bundled content* summarises it. This is the starting list for §5.
 - `unity-screens.txt` (Unity apps only): the screen, presenter and nav-arg class names read from `global-metadata.dat`. **High-confidence screens** are those that also have a Presenter or NavArgs class.
 
 **Screens:**
@@ -69,6 +70,36 @@ Read `scan.md` first, then grep `strings.txt` and `urls.txt` for the category's 
 | `assemblies/*.dll`, `libmonodroid.so` | Xamarin / .NET MAUI | ILSpy on the dlls |
 
 ## 5. Content and template system: what to find out
+
+### Read the bundled content first (every niche)
+The asset census and schema peeks are only pointers. Open the real files the app ships and write down their formats, because the plan's content model, lessons, templates and engine all depend on them.
+1. **Start from** `scan.md` → *Bundled content* and `content-files.txt`. Unzip each content zip into `apps/<slug>/apk/content/` (untrusted: read only, never execute) and open one sample of each kind.
+2. **Record in `notes.md`** for each content type: the data fields (with one real example), file type and codec, size per item, count, and whether it works offline.
+3. **Where content hides, by framework:**
+
+   | Framework | Look in |
+   |---|---|
+   | Native (Views / Compose) | `assets/`, **`res/raw/`** (starter packs and catalogues often sit here), Room seed DBs in `assets/databases/` |
+   | Flutter | `assets/flutter_assets/` (+ `AssetManifest.json`) |
+   | React Native | `assets/index.android.bundle` (inline JSON and asset maps) and `assets/` |
+   | Unity | `assets/bin/Data/` (`data.unity3d`, `*.resource`, `StreamingAssets/`), loose files in `assets/`, and `global-metadata.dat` for content class names (`*Catalog*`, `*Content*`, `*Json`) |
+   | Web (Cordova/Capacitor) | `assets/www/` or `assets/public/` |
+4. **Little bundled (server-driven app):** take the content format from the code instead: DTO JSON keys (jadx, §3), catalogue and CDN URLs in `urls.txt`, and Remote Config defaults. Mark it *from code*.
+5. **No APK (link only):** say so in the report, and mark every content format *inferred* (from screenshots, store text, help centre and reviews).
+
+**What it finds, by niche (examples):**
+
+| Niche | Typical bundled content | What to record |
+|---|---|---|
+| Invitation / card maker | Template JSON, backgrounds, stickers, fonts | Layer model, coordinate system, text slots and fields, font licences |
+| Photo / video editor | LUTs, filters, Lottie or video templates, ML models | Filter format, template timing, model size |
+| Quiz / learning / kids | Question banks, level files, audio prompts | Schema, difficulty model, count per level |
+| Finance / utility | Category lists, currency or bank data, seed DB | Fields, update method (bundled vs remote) |
+| Music / beat maker | Sound packs, catalogue, lessons, engine patches | Pack format, sample format and size, lesson format |
+
+**Example (Groovepad, 2026-12):** `res/raw/i0.zip` is the free starter pack (48 FLAC, 19.6 MB), so the first jam works offline. `res/raw/presets_config_v2.zip` is the catalogue, where each pack is `{id, bpm, loopLength, premium, pads[48], lessons[10]}`. Its lessons are grid steps, not millisecond times: `{"pads":{"17":[{"tap":8}]}}` means "start pad 17 at step 8". Missing that in v3 led to a wrong lesson-scoring plan.
+
+### Source, format and approach
 - **Source.** Bundled (`assets/templates/**`, `assets/*.zip`) or remote? For remote, look for URLs to S3, CloudFront, `firebasestorage.googleapis.com`, `storage.googleapis.com`, a custom `/api/…/templates` or a JSON catalogue. Check whether thumbnails and full templates are separate, how they're cached, and whether it works offline.
 - **Format.** Open one template JSON (`asset-schemas.md` shows the keys):
   - canvas size or ratio;

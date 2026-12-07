@@ -3,7 +3,7 @@
 /*
  * apk_scan.js — dependency-free APK / XAPK / APKS / APKM scanner (Node 16+). No Java needed.
  * Usage: node apk_scan.js <file.apk|.xapk|.apks|.apkm|extracted-or-jadx-folder> [outDir]
- * Writes to outDir: scan.md, strings.txt, urls.txt, packages.txt, layouts.txt, asset-schemas.md
+ * Writes to outDir: scan.md, strings.txt, urls.txt, packages.txt, layouts.txt, asset-schemas.md, content-files.txt
  * For research only: it reads files, never executes anything from the APK.
  */
 const fs = require('fs');
@@ -570,6 +570,19 @@ const AD_ASSET_RE = /^assets\/(template\/|iads\/|ad-viewer\/|audience_network\/|
 const SDK_KEY_RE = /^(applovin|al_|axon|mbridge|tt_|pangle|ironsource|is_|inmobi|ia_|com_facebook|fb_|admob|gma_|watermark_label|bigo|ogury|smaato|moloco|chartboost|vungle|unity_|exo_|mtrl|material_|abc_|m3_|common_google|zs_|zui_|braze|com_braze|appsflyer)/i;
 const templatePaths = names.filter((n) => !AD_ASSET_RE.test(n) && (n.startsWith('assets/') || n.startsWith('res/raw/')) && TEMPLATE_RE.test(n));
 
+// Bundled content: the app's own data/media files in assets/ and res/raw/ (packs, catalogues, templates,
+// lessons, audio, fonts, models…), minus SDK/ad files and engine code. Rule: apk-analysis.md §5.
+const CONTENT_EXT_RE = /\.(zip|json|flac|wav|mp3|ogg|opus|m4a|aac|mid|midi|pd|sf2|webp|png|jpe?g|gif|svg|mp4|webm|ttf|otf|db|sqlite|realm|tflite|onnx|lottie|riv|csv|pack|tpl|bundle|resource|unity3d|bank|bin)$/i;
+const RAW_SDK_RE = /(omsdk|omid|mraid|adapter_|inmobi|mintegral|mbridge|applovin|firebase|keep|cronet|billingclient|ironsource|vungle|pangle|bigo|moloco|ogury|chartboost|facebook|admob|gma_|amazon|aps_|dtb|unity_?ads|zendesk|vendor_list|agap_|consent)/i;
+const contentFiles = names.filter((n) => (n.startsWith('assets/') || /^res\/raw[^/]*\//.test(n))
+  && !AD_ASSET_RE.test(n) && !RAW_SDK_RE.test(path.basename(n)) && !/^assets\/bin\/Data\/Managed\//.test(n)
+  && CONTENT_EXT_RE.test(n));
+const contentBytes = contentFiles.reduce((a, n) => a + sizeOf(n), 0);
+const contentExt = new Map();
+for (const n of contentFiles) { const e = path.extname(n).slice(1).toLowerCase(); contentExt.set(e, (contentExt.get(e) || 0) + 1); }
+// res/raw content is peeked first: apps often ship their starter pack or catalogue there (Groovepad: res/raw/i0.zip, presets_config_v2.zip)
+const rawContent = contentFiles.filter((n) => /^res\/raw/.test(n));
+
 // JSON schema peeks
 function shape(v, depth = 0) {
   if (Array.isArray(v)) return v.length ? `[${v.length}× ${shape(v[0], depth + 1)}]` : '[]';
@@ -583,14 +596,16 @@ function shape(v, depth = 0) {
 }
 const schemaOut = ['# Asset schema peeks', '', 'Top-level structure of sample JSON / zip assets (template-format clues). Values truncated.', ''];
 safe('schema peeks', () => {
-  const cands = plainJson.filter((n) => TEMPLATE_RE.test(n)).concat(plainJson.filter((n) => !TEMPLATE_RE.test(n)))
-    .filter((n) => sizeOf(n) < 3 * 1048576).slice(0, 8);
+  const rawJson = rawContent.filter((n) => /\.json$/i.test(n) && sizeOf(n) < 3 * 1048576).slice(0, 4);
+  const cands = rawJson.concat(plainJson.filter((n) => TEMPLATE_RE.test(n)).concat(plainJson.filter((n) => !TEMPLATE_RE.test(n)))
+    .filter((n) => sizeOf(n) < 3 * 1048576).slice(0, 8));
   for (const n of cands) {
     const b = archive.get(n); if (!b) continue;
     try { schemaOut.push(`## ${n} (${kb(sizeOf(n))})`, '```', shape(JSON.parse(b.toString('utf8').replace(/^﻿/, ''))), '```', ''); }
     catch { schemaOut.push(`## ${n}`, '(not valid JSON — maybe encrypted/obfuscated)', ''); }
   }
-  for (const n of zipAssets.slice(0, 4)) {
+  const rawZips = rawContent.filter((n) => /\.zip$/i.test(n)).slice(0, 4);
+  for (const n of rawZips.concat(zipAssets.slice(0, 4))) {
     const b = archive.get(n); if (!b) continue;
     try {
       const z = readZip(b); const inner = [...z.entries.keys()];
@@ -716,6 +731,15 @@ md(templatePaths.length ? `- ${templatePaths.length} paths match template-like n
 md('- JSON/zip structure peeks → `asset-schemas.md`');
 md('');
 
+md('## Bundled content (open these: apk-analysis.md §5)');
+if (contentFiles.length) {
+  md(`- ${contentFiles.length} app content files · ${kb(contentBytes)} · by type: ${top(contentExt, 12).map(([e, c]) => `${e}:${c}`).join(' ')}`);
+  md(`- Largest: ${[...contentFiles].sort((a, b) => sizeOf(b) - sizeOf(a)).slice(0, 12).map((n) => `\`${n}\` (${kb(sizeOf(n))})`).join(', ')}`);
+  if (rawContent.length) md(`- In res/raw (often a starter pack or catalogue): ${rawContent.slice(0, 15).map((n) => `\`${path.basename(n)}\``).join(', ')}`);
+} else md('- None found outside SDK files → content is probably **remote** or server-driven (check endpoints below).');
+md('- Full list with sizes → `content-files.txt`');
+md('');
+
 md('## Editor / engine / export signals');
 (signals.length ? signals : ['(none detected)']).forEach((s) => md(`- ${s}`));
 md('');
@@ -748,5 +772,6 @@ fs.writeFileSync(path.join(outDir, 'urls.txt'), urls.join('\n'));
 fs.writeFileSync(path.join(outDir, 'packages.txt'), top(pkgCount, 100000).map(([k, v]) => `${v}\t${k.replace(/\//g, '.')}`).join('\n'));
 fs.writeFileSync(path.join(outDir, 'layouts.txt'), ['# layouts', ...layoutNames, '', '# navigation', ...navFiles, '', '# menus', ...menuFiles, '', '# res/font', ...fontRes, '', '# app activities', ...appActs.map((a) => a.name)].join('\n'));
 fs.writeFileSync(path.join(outDir, 'asset-schemas.md'), schemaOut.join('\n'));
+fs.writeFileSync(path.join(outDir, 'content-files.txt'), [...contentFiles].sort((a, b) => sizeOf(b) - sizeOf(a)).map((n) => `${sizeOf(n)}\t${n}`).join('\n'));
 if (unity) fs.writeFileSync(path.join(outDir, 'unity-screens.txt'), ['# app screens (high confidence)', ...unity.strong, '', '# all screen-like names', ...unity.screens, '', '# presenters / view models / nav args', ...unity.nav].join('\n'));
 console.log(`Scan written to ${outDir}\n  ${fw.join(' | ')} · ${appActs.length} app activities · ${libHits.length} known libraries · ${urls.length} URLs · ${uiStrings.length} strings`);

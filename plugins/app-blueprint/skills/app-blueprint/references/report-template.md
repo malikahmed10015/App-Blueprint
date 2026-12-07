@@ -31,6 +31,21 @@ One self-contained file: `report/<AppName>-blueprint.html`. It is a decision too
 13. **Build plan (Kotlin + Compose).** Stack table, modules, the engine blueprint (if any), the competitor technique → our approach table, and phases.
 14. **Decisions needed** (max 3) plus the **assumptions** made.
 
+## Consistency pass (before the final check)
+Different sections are written at different times, so they drift apart. Before sending, read the built report once as a checker and make every section say the same thing:
+
+| Compare | Typical mismatch |
+|---|---|
+| Feature matrix ↔ plan table ↔ recommendation | A feature is "v1.1" in one place and "Later" in another |
+| Plan ↔ mockups | A count or label differs (24 vs 12 pads, 3 vs 5 templates) |
+| Monetisation ↔ pack/template sheet ↔ paywall copy | "Watch one ad" in one place, "no ads ever" in another; a free feature sold on the paywall |
+| Paywall copy ↔ MVP | The paywall sells features that aren't in the first release |
+| Navigation ↔ MVP | A tab for a feature that ships later |
+| Header ↔ body | "One direction" in the header, leftover "Version A / B" labels in tables and reference notes |
+| Numbers ↔ sources | Counts or prices that differ between the app report, risks and build plan |
+
+Fix each mismatch in the build data (one answer per fact), rebuild once, and grep the HTML for leftover labels of directions or versions that were dropped.
+
 ## Mockup rules
 - Phone frame: 360×780 CSS px, 28px radius, status bar, and a Material 3 navigation bar where it applies. Show screens side by side in a scrollable row per direction.
 - Use real content (real names, dates, templates or images, real prices), one focal point, the direction's tokens as CSS variables, and its single icon family inline.

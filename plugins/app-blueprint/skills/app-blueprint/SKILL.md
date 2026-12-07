@@ -18,9 +18,9 @@ description: "Manual only (/app-blueprint). New-app research kit: competitor tea
 | File | Use at |
 |---|---|
 | `references/research-sources.md` | Steps 2 and 6: store data, Play review recipe, platform access table, UI sources, icons |
-| `references/apk-analysis.md` | Step 2: scanner outputs, jadx, frameworks, template/editor signals |
-| `references/compose-build-plan.md` | Step 8 |
-| `references/report-template.md` | Step 9: sections, length caps, mockup rules |
+| `references/apk-analysis.md` | Step 2: scanner outputs, jadx, frameworks, bundled content (§5), template/editor signals |
+| `references/compose-build-plan.md` | Step 8, including the capability check |
+| `references/report-template.md` | Step 9: sections, length caps, mockup rules, consistency pass |
 | `scripts/apk_scan.js` | `node scripts/apk_scan.js <apk/xapk/folder> <outDir>`: no Java needed |
 | `scripts/fetch_icons.js` | `node scripts/fetch_icons.js report/icons.json solar:bold,ph:fill`: cached |
 | `scripts/design_brief.js` | Step 7: `node scripts/design_brief.js "<product> <keywords>" --out report/design_brief.md`: `ui-ux-pro-max` design system without Python |
@@ -121,6 +121,8 @@ Write `apps/<slug>/notes.md` once per app with:
 4. **Reviews** (recipe in `research-sources.md`): ranked frustrations (% of the sample), strengths, requests.
 5. **Good / frustrating / where we do better,** each point linked to evidence.
 6. **Content & editor approach.** Mandatory for template, editor and studio apps: template source and format, editor engine, export. For other categories, the core engine.
+   - **Start from the real bundled content, in every niche** (`apk-analysis.md` §5): open the files under `scan.md` → *Bundled content* (`content-files.txt`), including `res/raw/`, and record the real formats: data fields, file types, sizes, counts. Base the content, lesson or template plan on these formats, not on screenshots.
+   - Little bundled (server-driven app): record the content URLs and formats found in the code instead. No APK (link only): say so, and mark the formats *inferred*.
 7. **Code overview,** 4–8 lines: framework, key SDKs, backend and endpoints, and *how* the main features work. Mark each point *verified* or *inferred*.
 
 ## 3. Synthesis
@@ -215,6 +217,7 @@ Following `compose-build-plan.md`:
 - stack table and modules;
 - data model and engine;
 - a "competitor technique → ours" table;
+- **capability check** (`compose-build-plan.md` → *Capability check*): for every planned feature, list the capabilities, permissions, libraries and limits it depends on, and confirm the build plan includes each one. Anything missing is a blocker: add it to the plan (or move the feature) before the report;
 - phases;
 - at most 3 decisions for the user.
 
@@ -223,6 +226,7 @@ Following `compose-build-plan.md`:
 2. Copy `assets/report-kit/example_build.js` to `report/build.js`. Set its kit path to `<skill base dir>/scripts/report_kit.js`, then fill it with the kit helpers: `section`, `appCard`, `featureMatrix`, `heatmap`, `opp`, `perScreen` (the per-screen base: checklists in `report/screens_data.js`, design refs in `report/design_refs.js`, and `report/keyword_plan.js` as its 5th argument so each card shows the anatomy, pattern and keywords), `references`, `direction`, `theme`, `phone`, `bnav`, `chips`, `plan`, `sheet`, `modal`.
 3. Build `report/<App>-blueprint.html` and copy it to the folder root.
 4. Check it:
+   - **consistency pass first** (`report-template.md` → *Consistency pass*): compare the feature matrix, plan table, mockups, paywall copy, navigation, recommendation and decisions. Fix every mismatch (prices, counts, free vs paid, release phase, tab names, leftover direction or version labels) in the build data, so every section says the same thing, then rebuild once;
    - one JS call: all sections present, 0 clipped `.scr`, 0 "image unavailable" cards, and no sideways scroll at phone width (~375px);
    - the step-7 pre-delivery checklist is in the report for every direction, with nothing left failing;
    - one screenshot pass.

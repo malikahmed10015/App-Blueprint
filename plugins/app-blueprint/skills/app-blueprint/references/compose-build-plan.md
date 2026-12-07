@@ -47,6 +47,24 @@ These are the defaults. Change one only when the research gives a reason, and sa
 - **Export:** render offscreen from the same model at full resolution on an Android `Canvas`, so the export matches the preview pixel for pixel. Output PNG/JPG; PDF via `PdfDocument`; optional video via Media3 Transformer. Share through FileProvider. Remove the watermark with premium.
 - **Share and RSVP (if relevant):** a web link with an RSVP page backed by Firestore or Supabase, opened through a deep link.
 
+## Capability check (every niche; before the report)
+For **every** planned feature (MVP, v1.1 and Later), write one row and confirm that the stack, engine or phases already include what it needs:
+
+| Feature | Needs (capability · permission · library · limit) | In the plan? |
+|---|---|---|
+| e.g. Tempo control on loops | Time-stretch library (pitch stays the same), CPU budget | Engine row |
+| e.g. Export MP3 | An MP3 encoder (Android has none built in: LAME, LGPL) | Export row |
+
+- **Anything missing is a blocker.** Add it to the stack or engine table, or move the feature to a later phase, before the report. Show the table, or at least its blockers, in the build plan.
+- **Commonly missed, by area** (check the ones that apply):
+  - **Media:** encoders and decoders (MP3, AAC, video codecs), time-stretch or pitch, sample rate, latency, audio focus, route changes (headphones, Bluetooth), background playback (MediaSession).
+  - **Device access:** permissions and their foreground-service types (mic, camera, location, media projection), asked in context.
+  - **Content:** an offline first run (bundle one starter pack or template set), download size, a **memory budget** for decoded media or large canvases, and an **authoring tool** if we must produce many templates, packs, lessons or levels (add it as a phase).
+  - **Rendering and export:** full-resolution export, PDF, font licences and embedding, watermark rules.
+  - **Data:** offline-first storage, sync and backup, encryption for sensitive data, migrations.
+  - **Platform:** minSdk vs the APIs used (AAudio, photo picker, notification permission), tablets and landscape, localisation.
+  - **Business:** billing products and trial reminders, ad SDK rules for kids (Families), the Data safety answers.
+
 ## Phases (adapt; each has a deliverable)
 1. Design system and app shell: tokens, theme, components, navigation, empty states.
 2. Core loop: catalogue, template preview, fill-details form, editor basics, export.
