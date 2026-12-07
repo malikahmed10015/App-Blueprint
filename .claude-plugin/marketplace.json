@@ -7,7 +7,7 @@
       "name": "app-blueprint",
       "source": "./plugins/app-blueprint",
       "description": "Research-to-plan kit for a new app: competitor teardown, app plan, screens, UI references, mocked-up directions and a Kotlin + Compose build plan in one HTML report.",
-      "version": "1.3.7"
+      "version": "1.3.8"
     }
   ]
 }

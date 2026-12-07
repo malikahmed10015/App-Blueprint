@@ -205,7 +205,7 @@ This is where the design skills run, right before any mockup is drawn. Follow `u
    - a 4/8dp spacing rhythm;
    - bottom nav ≤ 5 items;
    - semantic tokens, never hard-coded per-screen colours.
-7. **Pre-delivery checklist (its "Before Delivering App UI"):** run `pro-rules.md`'s checklist on every direction. Fix what fails before the report. Put a short pass/fixed table per direction in the report.
+7. **Pre-delivery checklist (its "Before Delivering App UI"):** build, then run `assets/report-kit/mockup_audit.js` in the report page; it measures contrast, text size, 48dp targets (with `::after` hit areas), 8dp gaps, icon contrast, dividers and the 4dp grid on every phone. Then look at every screen in screenshots for what numbers miss (squeezed chips, run-together text, missing close, empty space). Use the kit's states (`.is-pressed`, `.is-disabled`, `.btn.loading`, `.skel`, `.empty-st`), `kit.icbtn()` for icon-only controls and `.switch` for on/off rows. Run `pro-rules.md`'s checklist on every direction, and add a states board per direction. Fix what fails before the report. Put a short pass/fixed table per direction in the report.
 8. **Stack rules (its step 4):** the brief's `jetpack-compose` rules go into the build plan (step 8).
 9. **Recommendation:** pick one direction, say what to borrow and what to leave out, plus two risks.
 10. **Design-system starter** for the chosen direction, built from the brief: tokens light and dark, type scale, spacing, radius, motion tokens, icons, core components.

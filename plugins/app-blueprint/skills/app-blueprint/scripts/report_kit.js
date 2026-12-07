@@ -32,15 +32,18 @@ const icon = (icons, fam) => (k, cls = '') => (icons.families?.[fam]?.[k] ? `<sv
 const emoji3d = (icons, k, size = 84) => (icons.fluent3d?.[k] ? `<img class="f3d" src="${icons.fluent3d[k]}" alt="" width="${size}" height="${size}" onerror="this.style.visibility='hidden'"/>` : '');
 
 // ---------- mockup primitives ----------
-// theme(cls, tokens) → CSS for one direction. Tokens: bg s1 s2 ink mut line acc acc2 on r pr head body frame frameInk
+// theme(cls, tokens) → CSS for one direction. Tokens: bg s1 s2 ink mut line outline acc acc2 on r pr head body frame frameInk
+// line = faint dividers (~1.6:1); outline = control boundaries (chips, fields, ghost buttons) ≥ 3:1 on bg and s1 (ui-ux-pro-max pro-rules)
 function theme(cls, t) {
   const f = (x) => `"${x}",system-ui,sans-serif`;
-  return `.${cls}{--d-bg:${t.bg};--d-s1:${t.s1};--d-s2:${t.s2};--d-ink:${t.ink};--d-mut:${t.mut};--d-line:${t.line};--d-acc:${t.acc};--d-acc2:${t.acc2 || t.acc};--d-on:${t.on || '#fff'};--d-r:${t.r || '14px'};--d-pr:${t.pr || '14px'};--d-head:${f(t.head)};--d-body:${f(t.body)};background:${t.frame || t.bg};color:${t.frameInk || t.ink}}`;
+  return `.${cls}{--d-bg:${t.bg};--d-s1:${t.s1};--d-s2:${t.s2};--d-ink:${t.ink};--d-mut:${t.mut};--d-line:${t.line};--d-outline:${t.outline || `color-mix(in srgb,${t.ink} 34%,${t.bg})`};--d-acc:${t.acc};--d-acc2:${t.acc2 || t.acc};--d-on:${t.on || '#fff'};--d-r:${t.r || '14px'};--d-pr:${t.pr || '14px'};--d-head:${f(t.head)};--d-body:${f(t.body)};background:${t.frame || t.bg};color:${t.frameInk || t.ink}}`;
 }
 const phone = (body, label, ref = '') => `<figure class="ph-wrap"><div class="phone"><div class="sb"><span>9:41</span><span class="sbr">▂▄▆ ■</span></div>${body}</div><figcaption><b>${label}</b>${ref ? `<small>${ref}</small>` : ''}</figcaption></figure>`;
-const bnav = (ic, items, active) => `<nav class="bnav">${items.map(([k, t]) => `<div class="${k === active ? 'act' : ''}">${ic(k)}<span>${t}</span></div>`).join('')}</nav>`;
+const bnav = (ic, items, active) => `<nav class="bnav">${items.map(([k, t]) => `<div class="${k === active ? 'act' : ''}"><i class="ind">${ic(k)}</i><span>${t}</span></div>`).join('')}</nav>`;
+// icon-only control: 40dp visual, 48dp hit area (::after), needs a label for screen readers
+const icbtn = (iconHtml, label, cls = '') => `<span class="icbtn ${cls}" role="button" aria-label="${esc(label)}">${iconHtml}</span>`;
 const chips = (list, sel = [0]) => `<div class="chips">${list.map((c, i) => `<span class="chip${sel.includes(i) ? ' sel' : ''}">${c}</span>`).join('')}</div>`;
-const cover = (p, s = 64, r = 12) => `<div class="cover" style="width:${s}px;height:${s}px;border-radius:${r}px;background:linear-gradient(135deg,${p.c1},${p.c2})"><span style="font-size:${Math.max(9, s / 7)}px">${esc(p.n)}</span></div>`;
+const cover = (p, s = 64, r = 12) => `<div class="cover" style="width:${s}px;height:${s}px;border-radius:${r}px;background:linear-gradient(135deg,${p.c1},${p.c2})"><span class="cl" style="font-size:${s >= 112 ? 16 : s >= 88 ? 12.8 : s >= 64 ? 11.2 : 9.6}px">${esc(p.n)}</span></div>`;
 const wave = (n = 36, seed = 3) => `<div class="wave">${Array.from({ length: n }, (_, i) => `<i style="height:${20 + Math.round(70 * Math.abs(Math.sin(i * 0.7 + seed) * Math.cos(i * 0.23)))}%"></i>`).join('')}</div>`;
 const plan = (name, price, badge = '', sel = false) => `<div class="plan${sel ? ' sel' : ''}"><b>${name}</b><span>${price}</span>${badge ? `<em class="badge">${badge}</em>` : ''}</div>`;
 const sheet = (inner) => `<div class="scr dim"><div class="sheet"><i class="grab"></i>${inner}</div></div>`;
@@ -111,4 +114,4 @@ ${o.icons ? sprite(o.icons) : ''}
 <main class="wrap">${o.body}</main></body></html>`;
 }
 
-module.exports = { perScreen, imgUrl, CSS, esc, loadIcons, sprite, icon, emoji3d, theme, phone, bnav, chips, cover, wave, plan, sheet, modal, tag, V, N, table, mark, featureMatrix, heatmap, opp, appCard, references, direction, section, page };
+module.exports = { perScreen, imgUrl, icbtn, CSS, esc, loadIcons, sprite, icon, emoji3d, theme, phone, bnav, chips, cover, wave, plan, sheet, modal, tag, V, N, table, mark, featureMatrix, heatmap, opp, appCard, references, direction, section, page };
