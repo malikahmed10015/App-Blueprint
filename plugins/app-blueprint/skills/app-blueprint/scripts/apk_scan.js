@@ -564,7 +564,11 @@ for (const n of jsonAssets.slice(0, 600)) {
 }
 const zipAssets = assets.filter((n) => /\.(zip|pack|tpl|bundle)$/i.test(n));
 const TEMPLATE_RE = /templat|invit|card|design|poster|frame|sticker|backgr|\bbg\b|_bg|bg_|overlay|categor|catalog|theme|layout|element|ornament|shape/i;
-const templatePaths = names.filter((n) => (n.startsWith('assets/') || n.startsWith('res/raw/')) && TEMPLATE_RE.test(n));
+// assets shipped by ad/attribution SDKs (Mintegral templates, Fyber end cards, AppLovin/Meta viewers…) are not the app's content
+const AD_ASSET_RE = /^assets\/(template\/|iads\/|ad-viewer\/|audience_network\/|bm_networks\/|com\/appsflyer\/|dexopt\/)|^assets\/(fyb_|mbridge|pangle|applovin|ironsource|bigo|chartboost|vungle|inmobi|moloco|com\.moloco|unity-?ads|ogury|smaato|mraid|omsdk|aps-|dtb-|ad\.html|android_bridge|braze-)/i;
+// resource strings from ad/analytics SDKs (keys), kept out of themes and editor signals
+const SDK_KEY_RE = /^(applovin|al_|axon|mbridge|tt_|pangle|ironsource|is_|inmobi|ia_|com_facebook|fb_|admob|gma_|watermark_label|bigo|ogury|smaato|moloco|chartboost|vungle|unity_|exo_|mtrl|material_|abc_|m3_|common_google|zs_|zui_|braze|com_braze|appsflyer)/i;
+const templatePaths = names.filter((n) => !AD_ASSET_RE.test(n) && (n.startsWith('assets/') || n.startsWith('res/raw/')) && TEMPLATE_RE.test(n));
 
 // JSON schema peeks
 function shape(v, depth = 0) {
@@ -603,13 +607,13 @@ const signals = [];
 const sig = (cond, text) => { if (cond) signals.push(text); };
 sig(refs('Landroid/view/ScaleGestureDetector;'), 'Custom gesture handling (ScaleGestureDetector) → likely custom Canvas/View editor');
 sig(refs('Landroid/graphics/Matrix;') && refs('Landroid/graphics/Canvas;'), 'android.graphics Matrix + Canvas used (custom drawing / transforms)');
-sig(refs('Landroid/webkit/WebView;') && assets.some((n) => /\.(html|js)$/i.test(n)), 'WebView + HTML/JS in assets → possible web-based editor');
-sig(refs('Landroid/graphics/pdf/PdfDocument;'), 'PDF export via android.graphics.pdf.PdfDocument');
-sig(refs('Landroid/media/MediaCodec;') || refs('Landroid/media/MediaMuxer;'), 'Video encoding (MediaCodec/MediaMuxer) → video export');
+sig(refs('Landroid/webkit/WebView;') && assets.some((n) => !AD_ASSET_RE.test(n) && /\.(html|js)$/i.test(n)), 'WebView + HTML/JS in app assets → possible web-based editor');
+sig(refs('Landroid/graphics/pdf/PdfDocument;'), 'PDF export via android.graphics.pdf.PdfDocument (SDKs use it too: confirm in app code)');
+sig(refs('Landroid/media/MediaCodec;') || refs('Landroid/media/MediaMuxer;'), 'Video encoding (MediaCodec/MediaMuxer) → video export (ExoPlayer and ad SDKs use it too: confirm in app code)');
 sig(refs('Landroidx/core/content/FileProvider;'), 'FileProvider → file sharing/export');
 sig(countUnder('androidx/compose/foundation/gestures') > 0 && composeN > 0, 'Compose gestures available (transform/drag) — Compose editor possible');
 sig(dexStrings.some((s) => /^(undo|redo)$/i.test(s)) || uiStrings.some((s) => /^(undo|redo)$/i.test(s)), 'Undo / redo present');
-sig(uiStrings.some((s) => /watermark/i.test(s)) || dexStrings.some((s) => /watermark/i.test(s)), 'Watermark logic/strings present');
+sig(defaultStrings.some(([k, v]) => !SDK_KEY_RE.test(k) && /watermark/i.test(k + ' ' + v)), 'Watermark strings in app resources');
 sig(uiStrings.some((s) => /\brsvp\b/i.test(s)), 'RSVP strings present');
 safe('web editor libs', () => {
   for (const n of assets.filter((x) => /\.js$/i.test(x)).slice(0, 60)) {
@@ -623,13 +627,14 @@ safe('web editor libs', () => {
 // UI strings by theme
 const THEMES = {
   'Premium / paywall': /premium|pro\b|subscri|trial|unlock|remove ads|ad[- ]free|lifetime|per (week|month|year)|vip/i,
-  'Templates / content': /templat|invitation|invite|card|wedding|birthday|baby shower|anniversary|category|poster|flyer/i,
+  'Templates / content': /templat|invitation|\binvite|\bcards?\b|wedding|birthday|baby shower|anniversary|categor|poster|flyer|\bpacks?\b|preset/i,
+  'Audio / music': /\b(pads?|loops?|beats?|bpm|tempo|record(ing|s)?|tracks?|samples?|drums?|bass|metronome|latency|mix(er)?|fx|effects?|lessons?|songs?|instruments?)\b/i,
   'Editor tools': /\bfont|sticker|text\b|background|layer|crop|filter|colou?r|align|opacity|shadow|undo|redo|frame|photo/i,
   'Export / share': /export|save to|download|share|pdf|video|gif|png|jpe?g|quality|hd\b|rsvp|link/i,
   'Onboarding / auth': /welcome|get started|sign in|log ?in|sign up|continue with|onboard|let'?s/i,
 };
 // preview only readable (mostly-ASCII) copy, not identifiers or markup; strings.txt keeps every language
-const previewSource = defaultStrings.length ? uniq(defaultStrings.map(([, v]) => v)) : uiStrings;
+const previewSource = defaultStrings.length ? uniq(defaultStrings.filter(([k]) => !SDK_KEY_RE.test(k)).map(([, v]) => v)) : uiStrings;
 const readable = previewSource.filter((s) => s.length <= 90 && /\s|^[A-Z][a-z]/.test(s) && !/[;=<>{}]|^(com|android|androidx)\./.test(s)
   && s.replace(/[^\x20-\x7e]/g, '').length / s.length > 0.95 && !/[àèéìòùçñäöüß]/i.test(s));
 const byTheme = {};
@@ -722,7 +727,7 @@ md('');
 
 md('## UI copy by theme (from resources)');
 for (const [k, v] of Object.entries(byTheme)) md(`- **${k}:** ${v.length ? v.map((s) => `“${s.replace(/\s+/g, ' ')}”`).join(' · ') : '—'}`);
-md(`- ${defaultStrings.length} default-language strings as \`key = value\` → \`strings.txt\` (keys like paywall_*, template_*, editor_* are gold) · all ${uiStrings.length} strings in every language → \`strings-all.txt\``);
+md(`- ${defaultStrings.length} default-language key/value pairs → \`strings.txt\` (keys like paywall_*, lesson_*, editor_* are gold) · ${uiStrings.length} unique text strings across the bundled languages → \`strings-all.txt\`${uiStrings.length < uniq(defaultStrings.map(([, v]) => v)).length ? ' (few translations bundled: language split APKs may be missing)' : ''}`);
 md('');
 
 const meta = byTag('meta-data').map((m) => `${m.attrs.name}=${m.attrs.value !== undefined ? m.attrs.value : m.attrs.resource || ''}`);

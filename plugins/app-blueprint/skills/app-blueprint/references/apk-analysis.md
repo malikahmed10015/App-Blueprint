@@ -49,7 +49,8 @@ Read `scan.md` first, then grep `strings.txt` and `urls.txt` for the category's 
 - **Compose apps** have few layouts. Route strings (`"editor/{id}"`), `@Composable` names that survived obfuscation, and string resources show the screens.
 
 **Reading jadx output fast (Windows especially):**
-- Never grep the whole `sources/` tree. On Windows it can take minutes.
+- Never grep, `find` or count files over the whole `sources/` tree. On Windows it can take minutes (a file count hung for 2+ minutes on 52K files). Go into one app package folder (e.g. `sources/com/<vendor>/<app>/`) and grep there.
+- Logic that lives outside Java (Pure Data patches, Unity IL2CPP, native libraries) won't show in jadx: say so and mark those points *inferred* (e.g. Groovepad's lesson timing windows).
 - First `ls` the app family's package (from `scan.md`) to find folders like `storage/dto`, `model`, `soundengine`, `editor`, `api`.
 - Then pull only the JSON keys from those model classes: `grep -ohE '"[a-zA-Z_]{2,40}"' <dto>/*.java | sort -u`. That gives the real data format (e.g. Groovepad lesson = `{id,name,orderBy,version,pads[{tap}]}`) even when field names are obfuscated.
 - Run long greps in the background.

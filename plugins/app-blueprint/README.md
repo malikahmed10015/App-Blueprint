@@ -22,7 +22,7 @@ claude plugin install app-blueprint@app-blueprint
 ```
 Update later with `claude plugin marketplace update app-blueprint`.
 
-**claude.ai "My Uploads":** zip the `plugins/app-blueprint/` folder (with `.claude-plugin/` and `skills/` at the top of the zip) and upload it as a plugin.
+**claude.ai "My Uploads":** zip the `plugins/app-blueprint/` folder (with `.claude-plugin/` and `skills/` at the top of the zip) and upload it as a plugin. To update, **delete the old upload first**: claude.ai keeps both copies and syncs both to Claude Code, so `/app-blueprint` may load the old one.
 
 **Requirements:**
 - Node.js 18+ (for the scripts).

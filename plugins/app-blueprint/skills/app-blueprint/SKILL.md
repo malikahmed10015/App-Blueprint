@@ -37,7 +37,7 @@ Credits are saved only by not wasting tokens on the mechanics below.
 - **Research agents: full strength, run in parallel.**
   - Launch all subagents in ONE message, right after the kickoff, on the session's own model.
   - **No tool-call cap and no model downgrade.**
-  - Every brief ends with: *"WebSearch/WebFetch only (not the built-in browser). Use these sources first: the Apple RSS review feeds (500 per country), the help-centre Zendesk API (`/api/v2/help_center/en-us/articles.json`), the app's official help/features site, the Apple lookup API, Screensdesign/Adapty, unitQ, AppGoblin. Dig until the questions are answered from several sources. Return facts + source URLs in compact bullets (no essay prose); include every finding; say how many reviews you read and where."*
+  - Every brief ends with: *"WebSearch/WebFetch only (not the built-in browser, no shell or curl; if a source is blocked, say so and move on). Use these sources first: App Store review pages per country (`apps.apple.com/{cc}/app/id{id}?see-all=reviews`, 10–14 countries), JustUseApp, RuStore, Trustpilot, the help-centre Zendesk API (`/api/v2/help_center/en-us/articles.json`), the app's official help/features site, the Apple lookup API, Screensdesign/Adapty, unitQ, AppGoblin. Dig until the questions are answered from several sources. Return facts + source URLs in compact bullets (no essay prose); include every finding; say how many reviews you read and where."*
 - **Reviews: at least 80 per app.**
   - Take 40 most relevant + 20 1★ + 20 5★, plus *Newest* until no new themes appear.
   - Use off-store sources too: App Store, Reddit, Trustpilot.
@@ -74,7 +74,7 @@ Credits are saved only by not wasting tokens on the mechanics below.
 ## 0. Kickoff: ONE question round, then never stop
 Work out what you can yourself (apps, packages, category, market). Then ask with `AskUserQuestion`:
 - **Every question has `multiSelect: true`.** Combinations mean "do both":
-  - several UI options → one direction each;
+  - several UI options → one direction each; **one UI option → one direction** (don't add more to reach a count);
   - several APKs → merged, the first one leading;
   - **several flow options → separate app versions**, one per ticked flow (e.g. "Version A · full flow" + "Version B · core flow"), not just the widest;
   - contradictory picks → the safer one, noted.
@@ -185,7 +185,7 @@ No design skills here: this step only researches. `ui-ux-pro-max` and the other 
 ## 7. Directions: design like a senior designer, with `ui-ux-pro-max`
 This is where the design skills run, right before any mockup is drawn. Follow `ui-ux-pro-max`'s own workflow; its data and rules decide the visual system, and the research decides the content and structure.
 
-1. **Invoke `ui-ux-pro-max`** with the Skill tool, then `ui-styling` and `design` (whichever are installed). Follow their instructions for this step.
+1. **Invoke `ui-ux-pro-max`** with the Skill tool and follow its instructions for this step. Load `ui-styling` or `design` only when a direction needs component code or brand work; they add a lot of context.
 2. **Analyse (its step 1):** product type, audience and context, style keywords, stack = `jetpack-compose`.
 3. **Design system (its step 2), one per direction:**
    - With Python: `python <ui-ux-pro-max>/scripts/search.py "<product type> <2–4 keywords>" --design-system -p "<App>"`, plus dials (`--variance`, `--motion`, `--density`) to make the directions really differ.
