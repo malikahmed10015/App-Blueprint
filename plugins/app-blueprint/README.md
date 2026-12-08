@@ -5,7 +5,7 @@ Research-to-plan kit for a **new app**. It tears down competitor apps from Play/
 - opportunities and the app plan
 - a full screen list and flow
 - real UI references
-- 2–3 UI directions with every key screen mocked up
+- 1–3 UI directions (one per UI option you pick), with every key screen mocked up
 - a Kotlin + Jetpack Compose build plan
 
 Manual only: it runs when you type `/app-blueprint`, optionally followed by Play Store links or attached `.apk` / `.xapk` / `.apks` files.
@@ -40,7 +40,7 @@ Update later with `claude plugin marketplace update app-blueprint`.
 4. **Synthesis.** Feature matrix, pain-point heatmap and ranked opportunities.
 5. **The plan.** Features, screen inventory, flow map, and a reference-mapping table.
 6. **UI references.** Dribbble, Behance, Pinterest, Bing Images, App Store screenshots, Screensdesign, Adapty, plus Mobbin, Page Flows or Refero if you have accounts.
-7. **The report.** Mockups use real icons (Lucide, Hugeicons, Solar, Phosphor, Material Symbols; Fluent Emoji 3D), and the build plan is included, with a capability check (every feature has what it needs to be built). A consistency pass makes every section agree before the report is sent.
+7. **The report.** Mockups use real icons (Lucide, Hugeicons, Solar, Phosphor, Material Symbols; 3D from Fluent Emoji 3D or IconScout), and the build plan is included, with a capability check (every feature has what it needs to be built). A consistency pass makes every section agree before the report is sent.
 
 **Deep research, no wasted credits:** research depth is never cut (full-strength parallel agents, 80+ reviews per app, every key screen mocked up). Savings come only from mechanics:
 - compact page extraction instead of reading via screenshots;
